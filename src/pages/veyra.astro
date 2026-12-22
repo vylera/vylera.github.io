@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Veyra — Vylera"
+  description="A complete, solvable cyber investigation in 0.3 seconds. Simulates a small company, runs an attack or false alarm through it, and writes correlated logs."
+>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-5 lg:pt-2">
+        <p class="label text-accent mb-3">Veyra · Early development · CLI</p>
+        <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-ink mb-5">
+          A complete, solvable cyber investigation in 0.3 seconds.
+        </h1>
+        <p class="font-serif text-lg text-muted leading-relaxed mb-8">
+          Veyra simulates a small company, runs an attack or a convincing false alarm through it, and writes the logs its Windows machines, DNS sensor, and firewall would have recorded — from one 10 MB executable.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 mb-6">
+          <a
+            href="https://github.com/vylera/Veyra"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary"
+          >
+            View on GitHub
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <p class="text-xs text-muted font-mono leading-relaxed">
+          Repeatable by design: same seed, same bytes. MIT License.
+        </p>
+      </div>
+
+      <!-- Main visual: simulated attack producing correlated log events -->
+      <div class="lg:col-span-7">
+        <div class="window-frame">
+          <div class="window-frame-bar">
+            <span>veyra generate --preset password-spray --seed 42</span>
+            <div class="flex items-center gap-3">
+              <span class="hidden sm:inline text-[0.68rem] uppercase tracking-wider">Illustration</span>
+              <button
+                id="veyra-replay"
+                type="button"
+                class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer"
+              >
+                Replay
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-surface p-5 sm:p-6">
+            <div class="flex items-center justify-between text-xs font-mono text-muted pb-3 mb-4 border-b border-line">
+              <span>One sign-in, four witnesses</span>
+              <span id="veyra-count" class="text-accent">0 / 4 events</span>
+            </div>
+            <ol id="veyra-events" class="space-y-4 min-h-[16.5rem]"></ol>
+          </div>
+        </div>
+        <p class="text-xs text-muted mt-2.5">
+          Illustration using the exact records from Veyra's README (<code class="text-ink">password-spray --seed 42</code>), sitting among 16,090 records of ordinary work.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key metrics strip -->
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-10 border-t border-line">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+      <div>
+        <div class="font-serif text-3xl text-ink">20 ms</div>
+        <div class="text-xs text-muted mt-1">to start</div>
+      </div>
+      <div>
+        <div class="font-serif text-3xl text-ink">0.3 s</div>
+        <div class="text-xs text-muted mt-1">for a full investigation</div>
+      </div>
+      <div>
+        <div class="font-serif text-3xl text-ink">265,682</div>
+        <div class="text-xs text-muted mt-1">records from the largest run</div>
+      </div>
+      <div>
+        <div class="font-serif text-3xl text-ink">57 MB</div>
+        <div class="text-xs text-muted mt-1">peak memory for that run</div>
+      </div>
+      <div>
+        <div class="font-serif text-3xl text-ink">100%</div>
+        <div class="text-xs text-muted mt-1">repeatable (same seed)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What works now / Not yet -->
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div>
+        <p class="label text-accent mb-3">What works today</p>
+        <ul class="space-y-3 text-[0.98rem] text-ink/90 leading-relaxed list-disc pl-5">
+          <li>Command-line tool with quickstart, presets, study mode, export, handout bundles, and validation.</li>
+          <li>Three investigations: an RDP password spray, a stale phone password false alarm, and noisy admin commands.</li>
+          <li>Six log sources: Windows Security, Sysmon, Terminal Services, Windows System, Zeek DNS, and pfSense.</li>
+          <li>Seven export formats: Windows event XML, ECS-aligned JSON, CSV, syslog, Zeek TSV, Zeek JSON, and Veyra JSON lines.</li>
+          <li>One small-business environment, 8 to 60 employees, 1 to 30 days, with automated tests on Windows, Linux, and macOS.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="label text-warn mb-3">Not yet</p>
+        <ul class="space-y-3 text-[0.98rem] text-muted leading-relaxed list-disc pl-5">
+          <li>Desktop application, analysis workbench, replay, and challenge modes.</li>
+          <li>Larger and other environments; Linux, proxy, web, and cloud logs.</li>
+          <li>No packaged release yet, and no expert review of how realistic the logs are.</li>
+          <li>End-to-end target of 150,000 records per second to be tested on reference hardware.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Get started -->
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-5">
+        <p class="label mb-3">Get started</p>
+        <h2 class="font-serif text-3xl text-ink mb-4">Build and run locally</h2>
+        <p class="text-[0.98rem] text-muted leading-relaxed">
+          Requires Git and the .NET SDK 10.0.405. Commands copied from the Veyra README.
+        </p>
+      </div>
+      <div class="lg:col-span-7 window-frame">
+        <div class="window-frame-bar">
+          <span>PowerShell</span>
+          <span>README.md</span>
+        </div>
+        <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.8rem] leading-[1.7] p-5 overflow-x-auto m-0"><code>git clone https://github.com/vylera/Veyra.git
+cd Veyra
+git checkout feat/phase-1
+dotnet build Veyra.slnx -c Release
+.\scripts\install.ps1
+
+veyra quickstart      # simulate a company and an incident
+veyra study           # read the briefing and start investigating</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Relation to V Suite -->
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-12 border-t border-line">
+    <div class="margin-note max-w-3xl">
+      <p class="label mb-1.5">In the V Suite</p>
+      <p class="text-[0.98rem] text-ink/90 leading-relaxed">
+        <a href="/veyra-labs" class="text-accent underline underline-offset-4">VeyraLabs</a> builds directly against Veyra: <code>Veyra.Labs</code> provides the simulated practice server and state checks, and <code>Veyra.Application</code> generates the investigation logs for SOC shifts.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var list = document.getElementById('veyra-events');
+    var count = document.getElementById('veyra-count');
+    var replay = document.getElementById('veyra-replay');
+    if (!list || !count) return;
+
+    var events = [
+      {
+        time: '07:09:42 UTC',
+        source: 'pfSense firewall',
+        detail: '198.51.100.14 → 10.20.1.15, port 3389, pass',
+      },
+      {
+        time: '07:09:47 UTC',
+        source: 'Windows Security 4624',
+        detail: 'yuki.banerjee signs in remotely from 198.51.100.14, logon ID 0x9d9f6d',
+      },
+      {
+        time: '07:09:47 UTC',
+        source: 'Terminal Services 21',
+        detail: 'same user and address open session 7',
+      },
+      {
+        time: '07:10:33 UTC',
+        source: 'Sysmon 1',
+        detail: 'whoami /all runs in session 7, logon ID 0x9d9f6d',
+      },
+    ];
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timer = null;
+
+    function addEvent(ev, idx) {
+      var li = document.createElement('li');
+      li.className = 'border-l-2 border-accent pl-4 py-1';
+      var head = document.createElement('div');
+      head.className = 'flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-xs mb-1';
+      var t = document.createElement('span');
+      t.className = 'text-accent font-semibold';
+      t.textContent = ev.time;
+      var s = document.createElement('span');
+      s.className = 'text-muted';
+      s.textContent = ev.source;
+      head.appendChild(t);
+      head.appendChild(s);
+
+      var d = document.createElement('div');
+      d.className = 'font-mono text-[0.8rem] text-ink break-words';
+      d.textContent = ev.detail;
+
+      li.appendChild(head);
+      li.appendChild(d);
+      list.appendChild(li);
+      count.textContent = idx + ' / 4 events';
+    }
+
+    function renderAll() {
+      if (timer) clearTimeout(timer);
+      list.innerHTML = '';
+      events.forEach(function (ev, i) { addEvent(ev, i + 1); });
+    }
+
+    function play() {
+      if (timer) clearTimeout(timer);
+      list.innerHTML = '';
+      count.textContent = '0 / 4 events';
+      var i = 0;
+      function tick() {
+        if (i >= events.length) return;
+        addEvent(events[i], i + 1);
+        i++;
+        timer = setTimeout(tick, 480);
+      }
+      tick();
+    }
+
+    if (reduced) renderAll();
+    else play();
+
+    if (replay) {
+      replay.addEventListener('click', function () {
+        if (reduced) renderAll();
+        else play();
+      });
+    }
+  })();
+</script>

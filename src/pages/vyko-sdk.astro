@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Vyko SDK — Vylera"
+  description="Modular .NET services and public client APIs consumed by Vyko projects, including standalone file integrity checking via Vyko.Integrity."
+>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-5 lg:pt-2">
+        <p class="label text-accent mb-3">Vyko SDK · Development</p>
+        <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-ink mb-5">
+          Modular services and public client APIs for Vyko projects.
+        </h1>
+        <p class="font-serif text-lg text-muted leading-relaxed mb-8">
+          Each module contains its public API, domain contracts, and implementation, while <code>Vyko.Api</code> optionally aggregates them behind a single facade.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 mb-6">
+          <a
+            href="https://github.com/vylera/vyko-sdk"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary"
+          >
+            View on GitHub
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <p class="text-xs text-muted font-mono leading-relaxed">
+          Consumed as a project reference and local package during development. MIT License.
+        </p>
+      </div>
+
+      <!-- Main visual: file change caught by integrity check beside short C# example -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="window-frame">
+          <div class="window-frame-bar">
+            <span>Vyko.Integrity — file integrity check</span>
+            <div class="flex items-center gap-3">
+              <span class="hidden sm:inline text-[0.68rem] uppercase tracking-wider">Illustration</span>
+              <button
+                id="sdk-toggle"
+                type="button"
+                class="text-xs text-accent hover:underline underline-offset-2 cursor-pointer"
+              >
+                Simulate file change
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 bg-surface">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
+              <div class="border border-line rounded-[2px] p-3.5 bg-sunk/40">
+                <div class="text-muted mb-1.5">Baseline (SHA256)</div>
+                <div class="text-ink font-semibold mb-1">config/app.json</div>
+                <div class="text-muted break-all">a3f19c…82e4d1</div>
+              </div>
+              <div id="sdk-current-box" class="border border-line rounded-[2px] p-3.5 bg-sunk/40 transition-colors">
+                <div class="text-muted mb-1.5">Current scan</div>
+                <div class="text-ink font-semibold mb-1">config/app.json</div>
+                <div id="sdk-current-hash" class="text-good break-all">a3f19c…82e4d1</div>
+              </div>
+            </div>
+            <div id="sdk-alert" class="mt-4 pt-3 border-t border-line font-mono text-xs text-good">
+              Status: baseline matches — no alerts raised.
+            </div>
+          </div>
+        </div>
+
+        <div class="window-frame">
+          <div class="window-frame-bar">
+            <span>Program.cs</span>
+            <span>README.md</span>
+          </div>
+          <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.76rem] sm:text-[0.8rem] leading-[1.65] p-5 overflow-x-auto m-0"><code>using Microsoft.Extensions.DependencyInjection;
+using Vyko.Integrity;
+
+var services = new ServiceCollection();
+services.AddVykoIntegrity();
+using var provider = services.BuildServiceProvider();
+var integrity = provider.GetRequiredService&lt;IIntegrityService&gt;();
+
+var entries = integrity.CreateBaseline(
+    path, HashAlgorithm.SHA256, recursive: true, cancellationToken);
+var baseline = integrity.LoadBaseline(path, BaselineFormat.Json);
+var alerts = integrity.ScanBaseline(
+    baseline, MonitoringMode.Polling, cancellationToken);</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What works now / Future -->
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div>
+        <p class="label text-accent mb-3">What works today</p>
+        <ul class="space-y-3 text-[0.98rem] text-ink/90 leading-relaxed list-disc pl-5">
+          <li><code>Vyko.Integrity</code> registers built-in Integrity services and logging through <code>AddVykoIntegrity()</code>.</li>
+          <li>Supports baseline entry creation, local or Azure baseline loading, one-time scans, and continuous monitoring.</li>
+          <li><code>Vyko.Api</code> acts as an optional facade and DI aggregator through <code>AddVyko()</code> and <code>IVyko</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <p class="label text-warn mb-3">Planned / notes</p>
+        <ul class="space-y-3 text-[0.98rem] text-muted leading-relaxed list-disc pl-5">
+          <li>Public NuGet distribution may be considered in the future.</li>
+          <li>Future modules can expose their own <code>AddVykoProjectName()</code> registration method and be surfaced through <code>IVyko</code>.</li>
+          <li><code>CreateBaseline</code> returns entries; it does not create or save a serialized baseline document.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Getting started -->
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-5">
+        <p class="label mb-3">Optional facade</p>
+        <h2 class="font-serif text-3xl text-ink mb-4">Use all modules via Vyko.Api</h2>
+        <p class="text-[0.98rem] text-muted leading-relaxed">
+          Applications that prefer a single facade can register all available modules through <code>Vyko.Api</code>.
+        </p>
+      </div>
+      <div class="lg:col-span-7 window-frame">
+        <div class="window-frame-bar">
+          <span>Facade registration</span>
+          <span>README.md</span>
+        </div>
+        <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.8rem] leading-[1.65] p-5 overflow-x-auto m-0"><code>using Microsoft.Extensions.DependencyInjection;
+using Vyko.Api;
+using Vyko.Api.DependencyInjection;
+
+var services = new ServiceCollection();
+services.AddVyko();
+using var provider = services.BuildServiceProvider();
+var integrity = provider.GetRequiredService&lt;IVyko&gt;().Integrity;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Relation to V Suite -->
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-12 border-t border-line">
+    <div class="margin-note max-w-3xl">
+      <p class="label mb-1.5">Consumers</p>
+      <p class="text-[0.98rem] text-ink/90 leading-relaxed">
+        The README lists <code>Vyko.FIM</code>, <code>Vyko.API</code>, <code>Vyko.CLI</code>, and future Vyko components as consumers of Vyko.SDK.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('sdk-toggle');
+    var box = document.getElementById('sdk-current-box');
+    var hash = document.getElementById('sdk-current-hash');
+    var alertEl = document.getElementById('sdk-alert');
+    if (!btn || !box || !hash || !alertEl) return;
+
+    var changed = false;
+    btn.addEventListener('click', function () {
+      changed = !changed;
+      if (changed) {
+        hash.textContent = '9d02b7…14c0f8 (modified)';
+        hash.className = 'text-bad break-all';
+        box.style.borderColor = 'var(--bad)';
+        alertEl.textContent = 'Alert: ScanBaseline detected a hash mismatch on config/app.json.';
+        alertEl.className = 'mt-4 pt-3 border-t border-line font-mono text-xs text-bad';
+        btn.textContent = 'Restore baseline';
+      } else {
+        hash.textContent = 'a3f19c…82e4d1';
+        hash.className = 'text-good break-all';
+        box.style.borderColor = '';
+        alertEl.textContent = 'Status: baseline matches — no alerts raised.';
+        alertEl.className = 'mt-4 pt-3 border-t border-line font-mono text-xs text-good';
+        btn.textContent = 'Simulate file change';
+      }
+    });
+  })();
+</script>

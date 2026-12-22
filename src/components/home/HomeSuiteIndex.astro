@@ -5,23 +5,24 @@ const projects = [
     description:
       'Simulates a small company, runs an attack or false alarm through it, and writes correlated Windows, DNS, and firewall logs from a single executable.',
     status: 'Early development · CLI',
-    href: 'https://github.com/vylera/Veyra',
-    label: 'github.com/vylera/Veyra',
+    pageHref: '/veyra',
+    repoHref: 'https://github.com/vylera/Veyra',
   },
   {
     name: 'Vyko SDK',
-    description: 'Part of the V Suite. Source code, documentation, and current status are maintained on GitHub.',
-    status: 'In repository',
-    href: 'https://github.com/vylera/vyko-sdk',
-    label: 'github.com/vylera/vyko-sdk',
+    description:
+      'Modular .NET services and public client APIs consumed by Vyko projects, including standalone file integrity checking via Vyko.Integrity.',
+    status: 'Development · Project reference / local package',
+    pageHref: '/vyko-sdk',
+    repoHref: 'https://github.com/vylera/vyko-sdk',
   },
   {
     name: 'Vyko Lang',
     description:
-      'A small declarative language for automation, system administration, and security work that previews changes and touches only what you allow.',
-    status: 'Early development · .vko',
-    href: 'https://github.com/vylera/vyko-lang',
-    label: 'github.com/vylera/vyko-lang',
+      'An experimental C# programming-language implementation built with ANTLR4. Source files use the .vko extension.',
+    status: 'Experimental / Early Development',
+    pageHref: '/vyko-lang',
+    repoHref: 'https://github.com/vylera/vyko-lang',
   },
 ];
 ---
@@ -34,20 +35,31 @@ const projects = [
       {projects.map((project) => (
         <article class="py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline reveal">
           <div class="md:col-span-3">
-            <h3 class="font-serif text-2xl text-ink">{project.name}</h3>
+            <h3 class="font-serif text-2xl text-ink">
+              <a href={project.pageHref} class="text-ink hover:text-accent transition-colors no-underline">
+                {project.name}
+              </a>
+            </h3>
             <p class="font-mono text-xs text-muted mt-1">{project.status}</p>
           </div>
           <p class="md:col-span-6 text-[1.02rem] text-ink/90 leading-relaxed">
             {project.description}
           </p>
-          <div class="md:col-span-3 md:text-right">
+          <div class="md:col-span-3 md:text-right flex flex-wrap md:justify-end gap-4">
             <a
-              href={project.href}
+              href={project.pageHref}
+              class="inline-flex items-center gap-1 text-sm font-medium text-accent underline underline-offset-4 decoration-1 hover:decoration-2"
+            >
+              Overview
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href={project.repoHref}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 text-sm font-medium text-accent underline underline-offset-4 decoration-1 hover:decoration-2"
+              class="inline-flex items-center gap-1 text-sm text-muted hover:text-ink transition-colors no-underline"
             >
-              {project.label}
+              GitHub
               <span aria-hidden="true">↗</span>
             </a>
           </div>
