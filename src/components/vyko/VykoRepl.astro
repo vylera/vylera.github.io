@@ -1,0 +1,83 @@
+---
+---
+
+<section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+      <div class="flex items-center gap-2.5 mb-2">
+        <span class="label text-accent">Interactive preview</span>
+        <span class="font-mono text-[0.68rem] uppercase tracking-wider text-warn border border-warn/40 px-1.5 py-0.5 rounded-[2px]">Concept</span>
+      </div>
+      <h2 class="font-serif text-3xl text-ink">Simulated REPL</h2>
+    </div>
+    <p class="text-sm text-muted max-w-md">
+      Pick a command below to inspect its structured result. Simulated output for illustration only.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-5 flex flex-col gap-2">
+      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3 border border-line rounded-[2px] bg-surface hover:border-accent text-ink cursor-pointer transition-colors" data-repl="0">
+        net: diagnose &#123; host: "db.internal" &#125;
+      </button>
+      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3 border border-line rounded-[2px] bg-surface hover:border-accent text-ink cursor-pointer transition-colors" data-repl="1">
+        net: portscan &#123; host: "10.0.0.5" ports: 1..1024 &#125;
+      </button>
+      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3 border border-line rounded-[2px] bg-surface hover:border-accent text-ink cursor-pointer transition-colors" data-repl="2">
+        checks |&gt; filter: status == "drifted"
+      </button>
+    </div>
+
+    <div class="lg:col-span-7 window-frame">
+      <div class="window-frame-bar">
+        <span>vyko repl (concept)</span>
+        <span id="repl-type" class="font-mono text-xs text-accent">Result&lt;DiagnoseReport&gt;</span>
+      </div>
+      <pre id="repl-out" class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.78rem] sm:text-[0.82rem] leading-[1.65] p-5 overflow-x-auto m-0 min-h-[12rem]"><code>vyko&gt; net: diagnose &#123; host: "db.internal" &#125;
+
+&#123;
+  host: "db.internal",
+  dns: "ok",
+  resolved: "10.0.0.14",
+  latencyMs: 14,
+  reachable: true
+&#125;</code></pre>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var out = document.getElementById('repl-out');
+    var typeEl = document.getElementById('repl-type');
+    var btns = document.querySelectorAll('.repl-btn');
+    if (!out || !typeEl || !btns.length) return;
+
+    var samples = [
+      {
+        type: 'Result<DiagnoseReport>',
+        text: 'vyko> net: diagnose { host: "db.internal" }\n\n{\n  host: "db.internal",\n  dns: "ok",\n  resolved: "10.0.0.14",\n  latencyMs: 14,\n  reachable: true\n}',
+      },
+      {
+        type: 'Result<PortScanReport>',
+        text: 'vyko> net: portscan { host: "10.0.0.5" ports: 1..1024 }\n\n{\n  host: "10.0.0.5",\n  scanned: 1024,\n  openPorts: [22, 443],\n  durationMs: 1320\n}',
+      },
+      {
+        type: 'List<IntegrityEvent>',
+        text: 'vyko> checks |> filter: status == "drifted"\n\n[\n  {\n    path: "C:\\Projects\\app.config",\n    status: "drifted",\n    reason: "hash_mismatch"\n  }\n]',
+      },
+    ];
+
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = parseInt(btn.getAttribute('data-repl') || '0', 10);
+        var s = samples[idx];
+        if (!s) return;
+        typeEl.textContent = s.type;
+        out.textContent = s.text;
+        btns.forEach(function (b) { b.classList.remove('border-accent'); });
+        btn.classList.add('border-accent');
+      });
+    });
+  })();
+</script>

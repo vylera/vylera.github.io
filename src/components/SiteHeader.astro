@@ -6,9 +6,9 @@ const { currentPath } = Astro.props;
 
 const navItems = [
   { href: '/veyra-labs', label: 'VeyraLabs', match: currentPath.startsWith('/veyra-labs') },
+  { href: '/vyko-lang', label: 'Vyko Lang', match: currentPath.startsWith('/vyko-lang') },
   { href: '/veyra', label: 'Veyra', match: currentPath === '/veyra' || currentPath === '/veyra/' },
   { href: '/vyko-sdk', label: 'Vyko SDK', match: currentPath.startsWith('/vyko-sdk') },
-  { href: '/vyko-lang', label: 'Vyko Lang', match: currentPath.startsWith('/vyko-lang') },
 ];
 ---
 

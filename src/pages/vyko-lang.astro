@@ -1,117 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import VykoConcurrentHero from '../components/vyko/VykoConcurrentHero.astro';
+import VykoFeatureTabs from '../components/vyko/VykoFeatureTabs.astro';
+import VykoRepl from '../components/vyko/VykoRepl.astro';
+import VykoWorksToday from '../components/vyko/VykoWorksToday.astro';
 ---
 
 <BaseLayout
   title="Vyko Lang — Vylera"
-  description="An experimental C# programming-language implementation built with ANTLR4. Source files use the .vko extension."
+  description="An experimental declarative DSL for IT automation, cybersecurity, and systems administration. Interactive concept showcase and current ANTLR4 parser status."
 >
-  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <div class="lg:col-span-5 lg:pt-2">
-        <p class="label text-accent mb-3">Vyko Lang · Experimental / Early Development</p>
-        <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-ink mb-5">
-          A small declarative language for integrity workflows.
-        </h1>
-        <p class="font-serif text-lg text-muted leading-relaxed mb-8">
-          Vyko.Lang is an experimental C# programming-language implementation built with ANTLR4. Source files use the <code>.vko</code> extension.
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 mb-6">
-          <a
-            href="https://github.com/vylera/vyko-lang"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary"
-          >
-            View on GitHub
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-
-        <p class="text-xs text-muted font-mono leading-relaxed">
-          C# · .NET 11 · ANTLR4 · MIT License. Not intended for production use.
-        </p>
-      </div>
-
-      <!-- Main visual: real .vko example with calm syntax highlighting -->
-      <div class="lg:col-span-7">
-        <div class="window-frame">
-          <div class="window-frame-bar">
-            <span>example.vko</span>
-            <span>README.md</span>
-          </div>
-          <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.78rem] sm:text-[0.82rem] leading-[1.7] p-5 sm:p-6 overflow-x-auto m-0"><code><span class="text-[#86c2a2]">let</span> source = <span class="text-[#dcb05a]">"C:\Projects"</span>
-
-<span class="text-[#86c2a2]">integrity:</span> <span class="text-[#f6f5f1]">createbaseline</span> &#123;
-    <span class="text-[#86c2a2]">let</span> label = <span class="text-[#dcb05a]">"initial-baseline"</span>
-    <span class="text-[#a7ac9f]">sourcePath:</span> $source
-    <span class="text-[#a7ac9f]">recursive:</span> <span class="text-[#8fcb8c]">true</span>
-    <span class="text-[#a7ac9f]">storage:</span> <span class="text-[#f6f5f1]">azure</span> &#123;
-        <span class="text-[#a7ac9f]">storageAccount:</span> <span class="text-[#dcb05a]">"vykoaccount"</span>
-        <span class="text-[#a7ac9f]">containerName:</span> <span class="text-[#dcb05a]">"baselines"</span>
-    &#125;
-&#125;
-
-<span class="text-[#86c2a2]">integrity:</span> <span class="text-[#f6f5f1]">monitorbaseline</span> &#123;
-    <span class="text-[#a7ac9f]">sourcePath:</span> <span class="text-[#dcb05a]">"C:\Projects"</span>
-    <span class="text-[#a7ac9f]">recursive:</span> <span class="text-[#ea8b73]">false</span>
-    <span class="text-[#a7ac9f]">storage:</span> <span class="text-[#f6f5f1]">local</span> &#123;
-        <span class="text-[#a7ac9f]">outputPath:</span> <span class="text-[#dcb05a]">"C:\Baseline"</span>
-    &#125;
-&#125;</code></pre>
-        </div>
-        <p class="text-xs text-muted mt-2.5">
-          Complete example copied from the Vyko.Lang README. <code>recursive</code> currently accepts only literal <code>true</code> or <code>false</code>.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Development status checklist from README -->
-  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-      <div>
-        <p class="label text-accent mb-3">What works today</p>
-        <ul class="space-y-3 text-[0.98rem] text-ink/90 leading-relaxed list-disc pl-5">
-          <li>ANTLR4 grammar split across modular <code>.g4</code> files.</li>
-          <li>Variable declarations and arithmetic expressions.</li>
-          <li>Integrity <code>createbaseline</code> / <code>monitorbaseline</code> command grammar.</li>
-          <li><code>local</code>, <code>filesystem</code>, <code>console</code>, and <code>azure</code> storage grammar.</li>
-          <li>File parsing with syntax-error reporting via <code>VykoParserService.Parse</code>.</li>
-        </ul>
-      </div>
-      <div>
-        <p class="label text-warn mb-3">Planned</p>
-        <ul class="space-y-3 text-[0.98rem] text-muted leading-relaxed list-disc pl-5">
-          <li>Expression evaluation and variable resolution.</li>
-          <li>AST coverage for integrity commands.</li>
-          <li>Symbol and type validation.</li>
-          <li>Full command execution.</li>
-          <li>Stable command-line workflow and automated grammar tests.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- Build instructions -->
-  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      <div class="lg:col-span-5">
-        <p class="label mb-3">Get started</p>
-        <h2 class="font-serif text-3xl text-ink mb-4">Building</h2>
-        <p class="text-[0.98rem] text-muted leading-relaxed">
-          Open <code>Vyko.Lang.slnx</code> in Visual Studio or build both projects from the repository root.
-        </p>
-      </div>
-      <div class="lg:col-span-7 window-frame">
-        <div class="window-frame-bar">
-          <span>PowerShell</span>
-          <span>README.md</span>
-        </div>
-        <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.8rem] leading-[1.7] p-5 overflow-x-auto m-0"><code>dotnet build Vyko.Lang\Vyko.Lang.csproj
-dotnet build Vyko.CLI\Vyko.CLI.csproj</code></pre>
-      </div>
-    </div>
-  </section>
+  <VykoConcurrentHero />
+  <VykoFeatureTabs />
+  <VykoRepl />
+  <VykoWorksToday />
 </BaseLayout>

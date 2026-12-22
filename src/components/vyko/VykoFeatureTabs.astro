@@ -1,0 +1,246 @@
+---
+const tabs = [
+  {
+    id: 'declarative',
+    label: 'Declarative',
+    title: 'Declarative commands',
+    summary: 'Describe the desired operation and options in a readable block rather than wiring up flags and boilerplate.',
+    code: `let source = "C:\\Projects"
+
+integrity: createbaseline {
+    sourcePath: $source
+    recursive: true
+    storage: local {
+        outputPath: "C:\\Baseline"
+    }
+} as baseline`,
+  },
+  {
+    id: 'integrity',
+    label: 'Integrity',
+    title: 'File integrity: create & monitor',
+    summary: 'Capture baselines and watch for unexpected drift with one consistent syntax across local, console, or Azure storage.',
+    code: `let target = "C:\\Services\\Config"
+
+integrity: monitorbaseline {
+    sourcePath: $target
+    recursive: true
+    storage: azure {
+        storageAccount: "vykoaccount"
+        containerName: "baselines"
+    }
+} as drift`,
+  },
+  {
+    id: 'net',
+    label: 'Network',
+    title: 'Network diagnose & portscan',
+    summary: 'Run DNS, latency, reachability, and port scans that return typed, inspectable results instead of raw text to regex.',
+    code: `net: diagnose {
+    host: "db.internal"
+} as dbHealth
+
+net: portscan {
+    host: "10.0.0.5"
+    ports: 1..1024
+} as scanResult`,
+  },
+  {
+    id: 'pipelines',
+    label: 'Pipelines',
+    title: 'Structured pipelines (|>)',
+    summary: 'Pipe structured results straight into filters, formatters, or alert sinks without fragile string splitting.',
+    code: `$scanResult.openPorts
+    |> filter: port != 443
+    |> log: emit { level: "warn"  source: "portscan" }`,
+  },
+  {
+    id: 'logs',
+    label: 'Structured logs',
+    title: 'Automatic structured logs',
+    summary: 'Every command emits structured records with timestamps, inputs, durations, and outcomes automatically.',
+    code: `log: format {
+    mode: "json"
+    include: ["command", "durationMs", "status"]
+}
+
+integrity: monitorbaseline {
+    sourcePath: $target
+} as result`,
+  },
+  {
+    id: 'resilience',
+    label: 'Retries',
+    title: 'Retries, timeouts & recovery',
+    summary: 'Attach retry policies, timeouts, and fallback blocks directly to any command block.',
+    code: `net: diagnose {
+    host: "api.internal"
+    timeout: 5s
+    retries: 3
+    onFailure: {
+        service: restart { name: "veyra-api" }
+    }
+} as status`,
+  },
+  {
+    id: 'triggers',
+    label: 'Triggers',
+    title: 'Event triggers',
+    summary: 'React to file changes or service failures declaratively without external cron glue.',
+    code: `on: filechange { path: "C:\\Config\\app.json" } {
+    integrity: monitorbaseline {
+        sourcePath: "C:\\Config"
+    } as alert
+}
+
+on: servicefailure { name: "veyra-inventory" } {
+    net: diagnose { host: "127.0.0.1" } as report
+}`,
+  },
+  {
+    id: 'dryrun',
+    label: 'Dry run',
+    title: 'Preview before changing anything',
+    summary: 'Declare dry-run mode to inspect what a script would touch before granting write or service permissions.',
+    code: `vyko: plan {
+    dryRun: true
+}
+
+service: restart {
+    name: "veyra-inventory"
+} as planned`,
+  },
+  {
+    id: 'types',
+    label: 'Types & Match',
+    title: 'Variables, interpolation & pattern matching',
+    summary: 'Inferred types, string interpolation with $name, and exhaustive matching over structured command results.',
+    code: `let host = "db.internal"
+let msg = "Checking $host"
+
+match $dbHealth.reachable {
+    true => log: info { message: "$msg: healthy" }
+    false => log: error { message: "$msg: unreachable" }
+}`,
+  },
+  {
+    id: 'xplat',
+    label: 'Cross-platform',
+    title: 'Windows, Linux, and macOS as the goal',
+    summary: 'Write the intent once; host adapters map paths, services, and network probes to the target OS.',
+    code: `let configDir = match os.family {
+    "windows" => "C:\\ProgramData\\App"
+    "linux" => "/etc/app"
+    "macos" => "/Library/Application Support/App"
+}
+
+integrity: monitorbaseline { sourcePath: $configDir } as check`,
+  },
+  {
+    id: 'compare',
+    label: 'Before / After',
+    title: 'Fair comparison: shell glue vs declarative block',
+    summary: 'Shell scripts excel at quick one-liners; Vyko aims to make repeatable security and admin workflows easier to read and audit.',
+    code: `// Concept: declarative Vyko block
+concurrent {
+    integrity: monitorbaseline { sourcePath: $target }
+    net: diagnose { host: "db.internal" }
+} as checks
+
+// Compared to typical shell glue:
+// separate background jobs, temp files,
+// exit-code checks, and manual JSON formatting.`,
+  },
+];
+---
+
+<section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <div>
+      <div class="flex items-center gap-2.5 mb-2">
+        <span class="label text-accent">Language tour</span>
+        <span class="font-mono text-[0.68rem] uppercase tracking-wider text-warn border border-warn/40 px-1.5 py-0.5 rounded-[2px]">Concept</span>
+      </div>
+      <h2 class="font-serif text-3xl sm:text-4xl text-ink">Where Vyko Lang is going</h2>
+    </div>
+    <p class="text-sm text-muted max-w-md">
+      All examples below are conceptual syntax illustrating the intended direction. They are not implemented yet.
+    </p>
+  </div>
+
+  <!-- Tab buttons -->
+  <div
+    class="flex gap-1.5 overflow-x-auto pb-3 mb-6 border-b border-line"
+    role="tablist"
+    aria-label="Vyko Lang concept features"
+  >
+    {tabs.map((tab, i) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        aria-controls={`panel-${tab.id}`}
+        data-tab-target={tab.id}
+        class:list={[
+          'vyko-tab shrink-0 px-3 py-1.5 text-xs font-mono rounded-[2px] border cursor-pointer transition-colors',
+          i === 0
+            ? 'border-accent bg-accent text-on-accent font-semibold'
+            : 'border-line bg-surface text-muted hover:text-ink hover:border-rule',
+        ]}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  <!-- Tab panels -->
+  <div>
+    {tabs.map((tab, i) => (
+      <div
+        id={`panel-${tab.id}`}
+        role="tabpanel"
+        class:list={['vyko-panel grid grid-cols-1 lg:grid-cols-12 gap-8 items-start', i === 0 ? '' : 'hidden']}
+      >
+        <div class="lg:col-span-4 lg:pt-2">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-mono text-[0.68rem] uppercase tracking-wider text-warn border border-warn/40 px-1.5 py-0.5 rounded-[2px]">Concept</span>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl text-ink mb-3">{tab.title}</h3>
+          <p class="text-[0.98rem] text-muted leading-relaxed">{tab.summary}</p>
+        </div>
+
+        <div class="lg:col-span-8 window-frame">
+          <div class="window-frame-bar">
+            <span>{tab.id}.vko</span>
+            <span class="font-mono text-[0.68rem] uppercase tracking-wider text-warn">Concept</span>
+          </div>
+          <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.78rem] sm:text-[0.82rem] leading-[1.7] p-5 sm:p-6 overflow-x-auto m-0"><code>{tab.code}</code></pre>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var tabs = document.querySelectorAll('.vyko-tab');
+    var panels = document.querySelectorAll('.vyko-panel');
+    if (!tabs.length || !panels.length) return;
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = tab.getAttribute('data-tab-target');
+        tabs.forEach(function (t) {
+          var active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'vyko-tab shrink-0 px-3 py-1.5 text-xs font-mono rounded-[2px] border cursor-pointer transition-colors border-accent bg-accent text-on-accent font-semibold'
+            : 'vyko-tab shrink-0 px-3 py-1.5 text-xs font-mono rounded-[2px] border cursor-pointer transition-colors border-line bg-surface text-muted hover:text-ink hover:border-rule';
+        });
+        panels.forEach(function (p) {
+          p.classList.toggle('hidden', p.id !== 'panel-' + target);
+        });
+      });
+    });
+  })();
+</script>
