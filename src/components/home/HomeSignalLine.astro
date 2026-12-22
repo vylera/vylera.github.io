@@ -1,0 +1,45 @@
+---
+---
+
+<div
+  class="signal-line-track pointer-events-none hidden lg:block fixed left-5 xl:left-10 top-14 bottom-0 w-px z-10"
+  aria-hidden="true"
+>
+  <svg width="2" height="100%" viewBox="0 0 2 1000" preserveAspectRatio="none" class="block h-full w-[2px]">
+    <line x1="1" y1="0" x2="1" y2="1000" stroke="var(--line)" stroke-width="1" />
+    <line
+      id="home-signal-path"
+      x1="1"
+      y1="0"
+      x2="1"
+      y2="1000"
+      stroke="var(--accent)"
+      stroke-width="2"
+      stroke-dasharray="1000"
+      stroke-dashoffset="1000"
+    />
+  </svg>
+</div>
+
+<script is:inline>
+  (function () {
+    var line = document.getElementById('home-signal-path');
+    if (!line) return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      line.setAttribute('stroke-dashoffset', '0');
+      return;
+    }
+
+    function update() {
+      var doc = document.documentElement;
+      var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      var progress = Math.min(1, Math.max(0, window.scrollY / max));
+      line.setAttribute('stroke-dashoffset', String(Math.round((1 - progress) * 1000)));
+    }
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+  })();
+</script>

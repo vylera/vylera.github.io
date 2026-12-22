@@ -4,6 +4,7 @@ import VykoConcurrentHero from '../components/vyko/VykoConcurrentHero.astro';
 import VykoFeatureTabs from '../components/vyko/VykoFeatureTabs.astro';
 import VykoRepl from '../components/vyko/VykoRepl.astro';
 import VykoWorksToday from '../components/vyko/VykoWorksToday.astro';
+import HowItsBuilt from '../components/HowItsBuilt.astro';
 ---
 
 <BaseLayout
@@ -13,5 +14,10 @@ import VykoWorksToday from '../components/vyko/VykoWorksToday.astro';
   <VykoConcurrentHero />
   <VykoFeatureTabs />
   <VykoRepl />
+  <HowItsBuilt
+    hardest="Keeping a declarative automation syntax concise and readable while covering variables, arithmetic, and structured integrity blocks."
+    approach="Modular ANTLR4 .g4 grammar files parsed through VykoParserService into a parse tree and AST nodes, failing loudly on syntax errors."
+    tech="C#, .NET 11, ANTLR4, .g4 grammar files, .vko source extension."
+  />
   <VykoWorksToday />
 </BaseLayout>
