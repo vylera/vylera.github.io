@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import labPartnerImg from '../../assets/screenshots/lab-partner.png';
+---
+
+<section class="max-w-6xl mx-auto px-5 sm:px-8 pb-16 sm:pb-24">
+  <div class="border-t border-line pt-8 sm:pt-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end mb-8">
+      <div class="lg:col-span-7">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
+          <span class="label text-accent">Main product</span>
+          <span class="text-line">·</span>
+          <span class="font-mono text-xs text-muted">Early build</span>
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-3">VeyraLabs</h2>
+        <p class="font-serif text-lg sm:text-xl text-muted leading-relaxed max-w-2xl">
+          Practice Linux troubleshooting and security investigation on your own computer. Get a ticket, investigate a broken server in a real terminal, fix it, and have the machine checked.
+        </p>
+      </div>
+      <div class="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-3">
+        <a href="/veyra-labs" class="btn-primary">
+          Explore VeyraLabs
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          href="https://github.com/vylera/veyra-labs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary"
+        >
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="window-frame reveal">
+      <div class="window-frame-bar">
+        <span>VeyraLabs — Ticket, terminal, and local lab partner</span>
+        <span class="hidden sm:inline">Simulated Ubuntu server</span>
+      </div>
+      <a href="/veyra-labs" class="block focus-visible:outline-none">
+        <Image
+          src={labPartnerImg}
+          alt="VeyraLabs interface showing a ticket for a down inventory API, a terminal diagnosing a permission error on inventory.conf, and the local lab partner panel beside it."
+          class="w-full h-auto block"
+          loading="eager"
+          decoding="async"
+        />
+      </a>
+    </div>
+  </div>
+</section>

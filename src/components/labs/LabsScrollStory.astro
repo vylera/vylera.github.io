@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import problemsImg from '../../assets/screenshots/problems.png';
+import labPartnerImg from '../../assets/screenshots/lab-partner.png';
+import solvedImg from '../../assets/screenshots/solved.png';
+import lessonImg from '../../assets/screenshots/lesson.png';
+
+const stages = [
+  {
+    id: 'break',
+    step: '01',
+    title: 'Break',
+    heading: 'Start from a realistic ticket.',
+    body: 'Choose from 18 tickets covering a small web service, a team shared folder, and a nightly backup job. Each problem starts with a deliberately broken state — on the simulated Ubuntu server or a disposable VMware VM.',
+    caption: 'Problems list — search and filter by difficulty, time, and kind of fault.',
+    image: problemsImg,
+    alt: 'VeyraLabs Problems list showing tickets with search and filters.',
+  },
+  {
+    id: 'investigate',
+    step: '02',
+    title: 'Investigate',
+    heading: 'Read the machine, form a hypothesis.',
+    body: 'Work inside the terminal to inspect services, permissions, and logs. Form a hypothesis before opening hints, or ask the optional local lab partner (Ctrl+J) — it sees the ticket and your recent terminal lines, never the answer.',
+    caption: 'Active ticket — terminal and local lab partner side by side.',
+    image: labPartnerImg,
+    alt: 'VeyraLabs ticket view with terminal showing PermissionError and the lab partner explaining where to look next.',
+  },
+  {
+    id: 'fix',
+    step: '03',
+    title: 'Fix',
+    heading: 'Scored by the machine itself.',
+    body: 'When you submit, VeyraLabs checks the live state of the server and your side effects. Opening a config file to everyone may bring a service back, but it loses points. No model grades your final score.',
+    caption: 'Solved ticket — 100/100 with every machine check and side-effect check listed.',
+    image: solvedImg,
+    alt: 'VeyraLabs solved ticket scoring 100 out of 100 with each machine check passed.',
+  },
+  {
+    id: 'learn',
+    step: '04',
+    title: 'Learn',
+    heading: 'Close the gap with hand-written lessons.',
+    body: 'Nine hand-written Linux lessons pair clear reading with interactive models and knowledge checks — no AI model required. Everything you solve feeds into your skill profile and scheduled review questions.',
+    caption: 'Learn — file permissions lesson in the Paper light theme.',
+    image: lessonImg,
+    alt: 'VeyraLabs lesson on file permissions shown in the Paper light theme.',
+  },
+];
+---
+
+<section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
+  <div class="mb-12 max-w-2xl">
+    <p class="label mb-3">The workflow</p>
+    <h2 class="font-serif text-3xl sm:text-4xl text-ink">
+      Break, investigate, fix, learn.
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <!-- Left scrolling steps -->
+    <div class="lg:col-span-4 space-y-12 lg:space-y-0">
+      {stages.map((stage, idx) => (
+        <article
+          class="story-step lg:min-h-[60vh] flex flex-col justify-center py-4 lg:py-12 border-l-2 border-line pl-6 transition-colors duration-300"
+          data-stage-index={idx}
+          data-stage-active={idx === 0 ? 'true' : 'false'}
+        >
+          <div class="flex items-center gap-3 mb-2">
+            <span class="font-mono text-xs text-accent font-semibold">{stage.step}</span>
+            <span class="label">{stage.title}</span>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-[1.7rem] leading-snug text-ink mb-3">
+            {stage.heading}
+          </h3>
+          <p class="text-[0.98rem] text-muted leading-relaxed">
+            {stage.body}
+          </p>
+
+          <!-- Mobile screenshot fallback -->
+          <div class="lg:hidden mt-6 window-frame">
+            <div class="window-frame-bar">
+              <span>{stage.caption}</span>
+            </div>
+            <Image
+              src={stage.image}
+              alt={stage.alt}
+              class="w-full h-auto block"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Right sticky screenshot frame (desktop) -->
+    <div class="hidden lg:block lg:col-span-8 lg:sticky lg:top-24">
+      <div class="window-frame">
+        <div class="window-frame-bar">
+          <span id="story-caption">{stages[0].caption}</span>
+          <span id="story-counter" class="font-mono text-xs">01 / 04</span>
+        </div>
+        <div class="relative aspect-[16/10] bg-sunk overflow-hidden">
+          {stages.map((stage, idx) => (
+            <div
+              class="story-frame absolute inset-0 transition-opacity duration-400 ease-out"
+              data-frame-index={idx}
+              style={idx === 0 ? 'opacity: 1; pointer-events: auto;' : 'opacity: 0; pointer-events: none;'}
+            >
+              <Image
+                src={stage.image}
+                alt={stage.alt}
+                class="w-full h-full object-cover object-top block"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story-step[data-stage-active='true'] {
+    border-left-color: var(--accent);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var steps = Array.prototype.slice.call(document.querySelectorAll('.story-step'));
+    var frames = Array.prototype.slice.call(document.querySelectorAll('.story-frame'));
+    var caption = document.getElementById('story-caption');
+    var counter = document.getElementById('story-counter');
+    if (!steps.length || !frames.length) return;
+
+    var captions = [
+      'Problems list — search and filter by difficulty, time, and kind of fault.',
+      'Active ticket — terminal and local lab partner side by side.',
+      'Solved ticket — 100/100 with every machine check and side-effect check listed.',
+      'Learn — file permissions lesson in the Paper light theme.',
+    ];
+
+    function activate(index) {
+      steps.forEach(function (el, i) {
+        el.setAttribute('data-stage-active', i === index ? 'true' : 'false');
+      });
+      frames.forEach(function (el, i) {
+        el.style.opacity = i === index ? '1' : '0';
+        el.style.pointerEvents = i === index ? 'auto' : 'none';
+      });
+      if (caption && captions[index]) caption.textContent = captions[index];
+      if (counter) counter.textContent = '0' + (index + 1) + ' / 04';
+    }
+
+    if (!('IntersectionObserver' in window)) return;
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var idx = parseInt(entry.target.getAttribute('data-stage-index') || '0', 10);
+          activate(idx);
+        }
+      });
+    }, { rootMargin: '-35% 0px -45% 0px', threshold: 0 });
+
+    steps.forEach(function (el) { observer.observe(el); });
+  })();
+</script>

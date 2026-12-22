@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LabsHero from '../components/labs/LabsHero.astro';
+import LabsScrollStory from '../components/labs/LabsScrollStory.astro';
+import LabsSocSection from '../components/labs/LabsSocSection.astro';
+import LabsFeatures from '../components/labs/LabsFeatures.astro';
+import LabsRequirements from '../components/labs/LabsRequirements.astro';
+---
+
+<BaseLayout
+  title="VeyraLabs — Vylera"
+  description="Practice Linux troubleshooting and security investigation on your own computer. Simulated Ubuntu server, optional VMware VMs, and local AI."
+>
+  <LabsHero />
+  <LabsScrollStory />
+  <LabsSocSection />
+  <LabsFeatures />
+  <LabsRequirements />
+</BaseLayout>
