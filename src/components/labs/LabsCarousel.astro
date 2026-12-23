@@ -1,0 +1,202 @@
+---
+import { Image } from 'astro:assets';
+import ticketImg from '../../assets/screenshots/story-ticket.png';
+import investigateImg from '../../assets/screenshots/story-investigate.png';
+import scoreImg from '../../assets/screenshots/story-score.png';
+import skillsImg from '../../assets/screenshots/story-skills.png';
+
+const stages = [
+  {
+    step: '01',
+    title: 'Break',
+    heading: 'Start from a realistic ticket.',
+    body: 'Every problem starts in a deliberately broken state, on the simulated Ubuntu server or a disposable VMware VM.',
+    caption: 'A new ticket beside a fresh terminal.',
+    image: ticketImg,
+  },
+  {
+    step: '02',
+    title: 'Investigate',
+    heading: 'Read the machine, form a hypothesis.',
+    body: 'Say what you suspect, then inspect services, permissions and logs to find out whether you were right.',
+    caption: 'Hypothesis saved, cause found.',
+    image: investigateImg,
+  },
+  {
+    step: '03',
+    title: 'Fix',
+    heading: 'Scored by the machine itself.',
+    body: 'Veyra Labs checks the live state of the server and your side effects. Opening a config file to everyone may bring a service back, but it loses points. No model grades your score.',
+    caption: 'Every machine check and side-effect check listed.',
+    image: scoreImg,
+  },
+  {
+    step: '04',
+    title: 'Learn',
+    heading: 'See what you can do now.',
+    body: 'Everything you solve feeds your skill profile and the review questions that return later.',
+    caption: 'Skills after one solved ticket.',
+    image: skillsImg,
+  },
+];
+---
+
+<section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-carousel aria-roledescription="carousel" aria-label="Break, investigate, fix, learn">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="label mb-3">The workflow</p>
+      <h2 class="font-serif text-3xl sm:text-4xl text-ink">Break, investigate, fix, learn.</h2>
+    </div>
+    <div class="cr-controls flex items-center gap-2">
+      <button type="button" class="btn-secondary cursor-pointer" data-step="-1" aria-label="Previous step">←</button>
+      <button type="button" class="btn-secondary cursor-pointer" data-step="1" aria-label="Next step">→</button>
+      <button type="button" class="text-sm text-muted hover:text-ink underline underline-offset-2 cursor-pointer ml-2 w-12 text-left" data-pause>Pause</button>
+    </div>
+  </div>
+
+  <div class="cr-controls grid grid-cols-4 gap-2 sm:gap-4 mb-6">
+    {stages.map((stage, i) => (
+      <button type="button" class="cr-tab text-left cursor-pointer" data-tab={i} aria-current={i === 0 ? 'true' : undefined}>
+        <span class="cr-bar"><span></span></span>
+        <span class="block mt-2 text-xs sm:text-sm"><span class="hidden sm:inline font-mono text-accent mr-2">{stage.step}</span>{stage.title}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="cr-stage" data-stage tabindex="0" aria-label="Swipe or use the arrow keys">
+    {stages.map((stage, i) => (
+      <article class="cr-slide" data-pos={['0', '1', '2', '-1'][i]} aria-roledescription="slide" aria-label={`${i + 1} of ${stages.length}: ${stage.title}`} aria-hidden={i === 0 ? undefined : 'true'}>
+        <div class="window-frame cr-card">
+          <div class="window-frame-bar gap-3"><span class="truncate">{stage.caption}</span><span class="shrink-0">{stage.step} / 04</span></div>
+          <div class="overflow-hidden aspect-[16/10] bg-sunk">
+            <Image src={stage.image} alt={stage.caption} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1024px) 760px, 90vw" class="cr-img w-full h-full object-cover object-top block" loading="lazy" decoding="async" draggable="false" />
+          </div>
+        </div>
+        <div class="cr-text text-center max-w-xl mx-auto pt-6">
+          <h3 class="font-serif text-2xl sm:text-[1.7rem] leading-snug text-ink mb-2">{stage.heading}</h3>
+          <p class="text-[0.98rem] text-muted leading-relaxed">{stage.body}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .cr-stage { display: grid; grid-template-columns: minmax(0, 1fr); perspective: 1600px; overflow: hidden; touch-action: pan-y; padding-block: 1.25rem 0.5rem; user-select: none; }
+  /* The card is never taller than the window allows, so picture and text are seen together. */
+  .cr-slide {
+    grid-area: 1 / 1; justify-self: center; width: min(88%, 48rem, max(20rem, (100svh - 27rem) * 1.6));
+    transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease, filter 600ms ease;
+  }
+  .cr-slide[data-pos='0'] { z-index: 3; }
+  .cr-slide[data-pos='1'] { z-index: 2; transform: translateX(62%) translateZ(-260px) rotateY(-34deg); opacity: 0.55; filter: saturate(0.5); cursor: pointer; }
+  .cr-slide[data-pos='-1'] { z-index: 2; transform: translateX(-62%) translateZ(-260px) rotateY(34deg); opacity: 0.55; filter: saturate(0.5); cursor: pointer; }
+  .cr-slide[data-pos='2'] { z-index: 1; transform: translateZ(-600px); opacity: 0; pointer-events: none; }
+  .cr-card { transition: box-shadow 600ms ease; }
+  [data-pos='0'] .cr-card { box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--accent) 55%, transparent); border-color: var(--accent); }
+  .cr-img { transform-origin: 30% 20%; transition: transform 900ms ease; }
+  [data-pos='0'] .cr-img { transform: scale(1.06); transition: transform 7s ease-out; }
+  .cr-text > * { opacity: 0; transform: translateY(18px); transition: opacity 250ms ease, transform 250ms ease; }
+  [data-pos='0'] .cr-text > * { opacity: 1; transform: none; transition: opacity 500ms ease 300ms, transform 600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms; }
+  [data-pos='0'] .cr-text > p { transition-delay: 420ms; }
+
+  .cr-tab { color: var(--muted); }
+  .cr-tab[aria-current='true'] { color: var(--ink); font-weight: 600; }
+  .cr-bar { display: block; height: 3px; background: var(--line); overflow: hidden; }
+  .cr-bar > span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  [aria-current='true'] .cr-bar > span { transform: scaleX(1); }
+  /* The bar is the timer: the next card comes when it has filled. */
+  [data-auto] [aria-current='true'] .cr-bar > span { animation: cr-fill 6s linear both; }
+  [data-auto][data-wait] [aria-current='true'] .cr-bar > span { animation-play-state: paused; }
+  @keyframes cr-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cr-slide, .cr-img, .cr-text > * { transition: none !important; }
+    [data-pos='0'] .cr-img { transform: none; }
+  }
+
+  /* Without JavaScript the four steps are simply listed. */
+  @media (scripting: none) {
+    .cr-controls { display: none; }
+    .cr-stage { display: block; }
+    .cr-slide { transform: none !important; opacity: 1 !important; filter: none !important; pointer-events: auto !important; margin: 0 auto 3rem; }
+    .cr-text > * { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  // Set up on every visit: navigating away replaces the page, and the old elements with it.
+  let observer: IntersectionObserver | undefined;
+
+  document.addEventListener('astro:before-swap', () => observer?.disconnect());
+
+  document.addEventListener('astro:page-load', () => {
+    observer?.disconnect();
+    const root = document.querySelector<HTMLElement>('[data-carousel]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const slides = [...root.querySelectorAll<HTMLElement>('.cr-slide')];
+    const tabs = [...root.querySelectorAll<HTMLElement>('[data-tab]')];
+    const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const n = slides.length;
+    let current = 0;
+    let inView = false;
+    let hover = false;
+    let focus = false;
+
+    const wait = () => root.toggleAttribute('data-wait', !inView || hover || focus);
+    const show = (index: number) => {
+      current = (index + n) % n;
+      slides.forEach((slide, i) => {
+        const d = (i - current + n) % n;
+        slide.dataset.pos = String(d === n - 1 ? -1 : d);
+        if (d) slide.setAttribute('aria-hidden', 'true');
+        else slide.removeAttribute('aria-hidden');
+      });
+      tabs.forEach((tab, i) => tab.toggleAttribute('aria-current', i === current));
+      tabs[current].setAttribute('aria-current', 'true');
+    };
+
+    // Reduced motion: nothing moves on its own.
+    if (still) pause.remove();
+    else root.setAttribute('data-auto', '');
+    pause.addEventListener('click', () => {
+      const playing = root.toggleAttribute('data-auto');
+      pause.textContent = playing ? 'Pause' : 'Play';
+    });
+    root.addEventListener('animationend', (e) => {
+      if (!still && e.animationName.startsWith('cr-fill')) show(current + 1);
+    });
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => show(i)));
+    root.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => show(current + Number(b.dataset.step))));
+    stage.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      show(current + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+
+    // A swipe or drag turns the carousel; a click on a side card brings it forward.
+    let startX: number | null = null;
+    stage.addEventListener('pointerdown', (e) => (startX = e.clientX));
+    stage.addEventListener('pointercancel', () => (startX = null));
+    stage.addEventListener('pointerup', (e) => {
+      if (startX === null) return;
+      const moved = e.clientX - startX;
+      startX = null;
+      if (Math.abs(moved) > 40) return show(current + (moved < 0 ? 1 : -1));
+      const side = (e.target as HTMLElement).closest<HTMLElement>('.cr-slide');
+      if (side && side.dataset.pos !== '0') show(slides.indexOf(side));
+    });
+
+    // Waits while someone is reading it, and while it is off screen.
+    stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; wait(); } });
+    stage.addEventListener('pointerleave', () => { hover = false; wait(); });
+    stage.addEventListener('focusin', () => { focus = stage.matches(':focus-visible'); wait(); });
+    stage.addEventListener('focusout', () => { focus = false; wait(); });
+    observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; wait(); }, { threshold: 0.3 });
+    observer.observe(stage);
+    wait();
+  });
+</script>
