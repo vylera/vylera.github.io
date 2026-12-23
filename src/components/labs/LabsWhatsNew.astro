@@ -1,15 +1,15 @@
 ---
 const items = [
-  ['An evidence board', 'On any investigation, pin log records and say what each one shows. After you submit, see which steps of the intrusion your records cover. It does not change your score.'],
-  ['Windows Server', 'Five problems on your own Windows Server evaluation VM: a stopped service, NTFS permissions, a firewall rule, a blocked local account and a broken scheduled task, each with a lesson and questions.'],
-  ['New investigations', 'A new local administrator and a cleared Security log, each as an attack and as ordinary administration. Two more with missing evidence, and a lesson on what logs cannot tell you.'],
-  ['A storage page', "See the app's files, your VMs and the installer images, with their sizes, their folders and what is safe to remove."],
+  ['Rocky Linux', 'Its own system on your own VM, with problems, lessons and questions on SELinux, firewalld, dnf and LVM.'],
+  ['Guided projects', 'Five new Linux builds: close a leaver\'s access, harden a server, run a site with backups, recover a site, and make a service restart itself.'],
+  ['Rooms and more practice', 'One topic at a time, with its lessons, a problem for each and questions to finish. 30 more lessons and many more questions.'],
+  ['Update notices', 'If you turn it on, Veyra Labs says when a new version is out and makes security fixes stand out. It never downloads or installs anything.'],
 ];
 ---
 
 <section id="new" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
-  <p class="label text-accent mb-3">New in 0.3</p>
-  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Keep your evidence. Now on Windows Server too.</h2>
+  <p class="label text-accent mb-3">New in 0.4</p>
+  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Now on Rocky Linux, with projects to build.</h2>
 
   <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0">
     {items.map(([title, text]) => (
