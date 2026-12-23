@@ -83,6 +83,8 @@ const hints = [
 </section>
 
 <script>
+  import { highlight } from '../../scripts/highlight';
+
   const file = '/etc/veyralab/inventory.conf';
   const unit = 'veyra-inventory';
   const prompt = 'student@veyra-sim:~$ ';
@@ -265,7 +267,15 @@ WantedBy=multi-user.target`;
       out.append(line);
     };
     const exec = (command: string) => {
-      print(prompt + command, 'text-[#f6f5f1]');
+      // The line that was run, coloured like the command strips.
+      const line = document.createElement('div');
+      for (const part of [{ text: prompt, kind: 'text-[#8fcb8c]' }, ...highlight(command)]) {
+        const span = document.createElement('span');
+        span.className = part.kind;
+        span.textContent = part.text;
+        line.append(span);
+      }
+      out.append(line);
       if (command.trim() === 'clear') out.textContent = '';
       else {
         const reply = run(command);

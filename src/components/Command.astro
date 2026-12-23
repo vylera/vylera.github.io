@@ -1,4 +1,6 @@
 ---
+import { highlight } from '../scripts/highlight';
+
 interface Props {
   text: string;
   /** Adds a button that types the command into the demo terminal on the same page. */
@@ -8,7 +10,7 @@ const { text, run = false } = Astro.props;
 ---
 
 <div class="cmd">
-  <code>{text}</code>
+  <code>{highlight(text).map((part) => <span class={part.kind || undefined}>{part.text}</span>)}</code>
   {run && <button type="button" data-run={text} aria-label={`Run ${text}`}>Run</button>}
   <button type="button" data-copy={text} aria-label={`Copy ${text}`}>Copy</button>
 </div>

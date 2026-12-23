@@ -186,7 +186,7 @@
     align-items: center;
     gap: 0.6rem;
     background: #121411;
-    color: #f6f5f1;
+    color: #d7d5cb;
     border-left: 3px solid #86c2a2;
     border-radius: 3px;
     padding: 0.4rem 0.45rem 0.4rem 0.75rem;
@@ -226,6 +226,12 @@
     border-color: #86c2a2;
     color: #f6f5f1;
   }
+
+  /* The same colours in the command strips and the demo terminal, both always dark. */
+  .tk-program { color: #e9c46a; font-weight: 700; }
+  .tk-sudo { color: #f0a08a; }
+  .tk-option { color: #c9b0ee; }
+  .tk-path { color: #8ecae6; }
 
   .reveal {
     opacity: 0;
