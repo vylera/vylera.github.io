@@ -1,4 +1,5 @@
 ---
+import LabVideo from '../LabVideo.astro';
 ---
 
 <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24">
@@ -39,160 +40,12 @@
       </p>
     </div>
 
-    <!-- Right column: interactive terminal illustration -->
+    <!-- Right column: recording of a real repair -->
     <div class="lg:col-span-7">
-      <div class="window-frame">
-        <div class="window-frame-bar">
-          <div class="flex items-center gap-2">
-            <span id="term-status-dot" class="inline-block w-2 h-2 rounded-full bg-bad" aria-hidden="true"></span>
-            <span id="term-status-text">veyra-inventory.service — failed</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="hidden sm:inline text-[0.68rem] uppercase tracking-wider">Illustration</span>
-            <button
-              id="term-replay"
-              type="button"
-              class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer"
-            >
-              Replay
-            </button>
-          </div>
-        </div>
-
-        <div
-          class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.78rem] sm:text-[0.82rem] leading-[1.6] p-4 sm:p-6 min-h-[24rem] overflow-x-auto"
-          role="region"
-          aria-label="Terminal illustration showing diagnosis and repair of veyra-inventory.service"
-        >
-          <div id="term-output" class="space-y-1.5 whitespace-pre-wrap break-words"></div>
-        </div>
-      </div>
+      <LabVideo title="VeyraLabs — a real repair" />
       <p class="text-xs text-muted mt-2.5">
-        Illustration based on the <code class="text-ink">veyra-inventory</code> exercise in VeyraLabs. Simulated Ubuntu server; type <code class="text-ink">help</code> for available commands.
+        Recorded in VeyraLabs on its simulated Ubuntu server: inspect the failed service, fix it, and have the machine checked.
       </p>
     </div>
   </div>
 </section>
-
-<script is:inline>
-  document.addEventListener('astro:page-load', function () {
-    var out = document.getElementById('term-output');
-    var dot = document.getElementById('term-status-dot');
-    var statusText = document.getElementById('term-status-text');
-    var replayBtn = document.getElementById('term-replay');
-    if (!out || !dot || !statusText) return;
-
-    var steps = [
-      { type: 'cmd', text: 'systemctl status veyra-inventory' },
-      { type: 'err', text: '× veyra-inventory.service - Veyra inventory API' },
-      { type: 'dim', text: '   Loaded: loaded (/etc/systemd/system/veyra-inventory.service; disabled)' },
-      { type: 'err', text: '   Active: failed (Result: exit-code)' },
-      { type: 'err', text: "PermissionError: [Errno 13] Permission denied: '/etc/veyralab/inventory.conf'" },
-      { type: 'cmd', text: 'ls -l /etc/veyralab/inventory.conf' },
-      { type: 'out', text: '-rw------- 1 root root 98 /etc/veyralab/inventory.conf' },
-      { type: 'cmd', text: 'sudo chown root:veyrasvc /etc/veyralab/inventory.conf' },
-      { type: 'cmd', text: 'sudo chmod 640 /etc/veyralab/inventory.conf' },
-      { type: 'cmd', text: 'sudo systemctl enable --now veyra-inventory' },
-      { type: 'good', text: 'Created symlink /etc/systemd/system/multi-user.target.wants/veyra-inventory.service.' },
-      { type: 'cmd', text: 'curl -i http://127.0.0.1:8090/health' },
-      { type: 'good', text: 'HTTP/1.1 200 OK — {"status":"healthy"}' },
-    ];
-
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var timer = null;
-
-    function createLine(step) {
-      var line = document.createElement('div');
-      if (step.type === 'cmd') {
-        var prompt = document.createElement('span');
-        prompt.className = 'text-[#86c2a2]';
-        prompt.textContent = 'student@veyra-sim:~$ ';
-        var cmd = document.createElement('span');
-        cmd.className = 'text-[#f6f5f1]';
-        line.appendChild(prompt);
-        line.appendChild(cmd);
-        return { el: line, target: cmd };
-      }
-      if (step.type === 'err') line.className = 'text-[#ea8b73]';
-      else if (step.type === 'good') line.className = 'text-[#8fcb8c]';
-      else if (step.type === 'dim') line.className = 'text-[#a7ac9f]';
-      else line.className = 'text-[#e8e6dd]';
-      return { el: line, target: line };
-    }
-
-    function setHealthy(healthy) {
-      if (healthy) {
-        dot.className = 'inline-block w-2 h-2 rounded-full bg-good';
-        statusText.textContent = 'veyra-inventory.service — active (running)';
-      } else {
-        dot.className = 'inline-block w-2 h-2 rounded-full bg-bad';
-        statusText.textContent = 'veyra-inventory.service — failed';
-      }
-    }
-
-    function renderAll() {
-      if (timer) clearTimeout(timer);
-      out.innerHTML = '';
-      steps.forEach(function (step) {
-        var parts = createLine(step);
-        parts.target.textContent = step.text;
-        out.appendChild(parts.el);
-      });
-      setHealthy(true);
-    }
-
-    function runTyping() {
-      if (timer) clearTimeout(timer);
-      out.innerHTML = '';
-      setHealthy(false);
-      var i = 0;
-
-      function nextStep() {
-        if (i >= steps.length) {
-          setHealthy(true);
-          return;
-        }
-        var step = steps[i];
-        var parts = createLine(step);
-        out.appendChild(parts.el);
-
-        if (step.type === 'cmd') {
-          var c = 0;
-          function typeChar() {
-            c++;
-            parts.target.textContent = step.text.slice(0, c);
-            if (c < step.text.length) {
-              timer = setTimeout(typeChar, 22);
-            } else {
-              i++;
-              timer = setTimeout(nextStep, 220);
-            }
-          }
-          typeChar();
-        } else {
-          parts.target.textContent = step.text;
-          if (step.type === 'good' && step.text.indexOf('200 OK') !== -1) {
-            setHealthy(true);
-          }
-          i++;
-          timer = setTimeout(nextStep, step.type === 'dim' ? 140 : 280);
-        }
-      }
-      nextStep();
-    }
-
-    if (reduced) {
-      renderAll();
-    } else {
-      runTyping();
-    }
-
-    if (replayBtn && !replayBtn.dataset.bound) {
-      replayBtn.dataset.bound = '1';
-      replayBtn.addEventListener('click', function () {
-        if (reduced) renderAll();
-        else runTyping();
-      });
-    }
-  });
-</script>

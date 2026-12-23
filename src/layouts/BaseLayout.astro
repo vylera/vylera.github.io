@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import CharacterField from '../components/CharacterField.astro';
+import Backdrop from '../components/Backdrop.astro';
 
 interface Props {
   title: string;
@@ -50,8 +50,7 @@ const ogImageUrl = new URL(image, Astro.site).toString();
       })();
     </script>
   </head>
-  <body class="bg-bg text-ink antialiased min-h-screen flex flex-col">
-    <CharacterField />
+  <body class="text-ink antialiased min-h-screen flex flex-col">
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:text-ink focus:border focus:border-accent focus:px-3 focus:py-2 focus:text-sm"
@@ -61,6 +60,7 @@ const ogImageUrl = new URL(image, Astro.site).toString();
 
     <SiteHeader currentPath={currentPath} />
 
+    <Backdrop />
     <main id="main" class="flex-1 relative z-10">
       <slot />
     </main>
@@ -116,9 +116,8 @@ const ogImageUrl = new URL(image, Astro.site).toString();
       document.addEventListener('astro:after-swap', function () {
         try {
           var saved = localStorage.getItem('vylera-theme');
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.setAttribute('data-theme', saved);
-          }
+          var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          document.documentElement.setAttribute('data-theme', saved === 'light' || saved === 'dark' ? saved : light ? 'light' : 'dark');
         } catch (e) {}
         applyLabCursor();
       });

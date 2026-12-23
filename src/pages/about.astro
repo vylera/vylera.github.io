@@ -1,85 +1,155 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LabVideo from '../components/LabVideo.astro';
+
+const linkedin = 'https://www.linkedin.com/in/brian-ashman-jr/';
+
+const path = [
+  {
+    name: 'SentinelFIM',
+    href: 'https://github.com/brianashman/sentinelfim',
+    when: 'Finished first',
+    text: 'A cross-platform file integrity monitor in .NET. It was the first tool I finished.',
+    shows: 'Clean Architecture, security tooling, shipping a complete 1.0 scope.',
+    flow: ['Files', 'Baseline', 'Compare', 'Report changes'],
+  },
+  {
+    name: 'Vyko SDK',
+    href: '/vyko-sdk',
+    when: 'What I learned from it',
+    text: 'The lessons from SentinelFIM go into a modular .NET library for file integrity.',
+    shows: 'Library design, dependency injection and service contracts.',
+    flow: ['Baseline', 'Hash', 'Verify'],
+  },
+  {
+    name: 'Vyko Lang',
+    href: '/vyko-lang',
+    when: 'Today',
+    text: 'An experimental language for IT and security automation, designed around built-in concurrency.',
+    shows: 'Language design, ANTLR4 grammars, syntax trees and C# tooling.',
+    code: true,
+  },
+  {
+    name: 'VeyraLabs',
+    href: '/veyra-labs',
+    when: 'Today',
+    text: 'Teaches Linux and security by letting you fix real problems. Underneath it is Veyra, my simulator for security telemetry.',
+    shows: 'Local-first app design, VMs and containers, and grading from the state of the machine.',
+    video: true,
+  },
+];
+
+const certs = [
+  { name: 'PenTest+', by: 'CompTIA', size: 'lg' },
+  { name: 'CySA+', by: 'CompTIA', size: 'lg' },
+  { name: 'Security+', by: 'CompTIA', size: 'md' },
+  { name: 'Network+', by: 'CompTIA', size: 'md' },
+  { name: 'A+', by: 'CompTIA', size: 'md' },
+  { name: 'Data+', by: 'CompTIA' },
+  { name: 'Tech+', by: 'CompTIA' },
+  { name: 'AZ-900', by: 'Microsoft Azure Fundamentals' },
+  { name: 'SC-900', by: 'Microsoft Security Fundamentals' },
+  { name: 'CC', by: 'ISC2' },
+  { name: 'Linux Essentials', by: 'LPI' },
+  { name: 'ITIL 4', by: 'Foundation' },
+];
+const span = { lg: 'basis-full sm:basis-[45%]', md: 'basis-[40%] sm:basis-[28%]', sm: 'basis-[40%] sm:basis-[22%]' };
+const type = { lg: 'text-4xl sm:text-5xl', md: 'text-2xl sm:text-3xl', sm: 'text-lg' };
 ---
 
 <BaseLayout
   title="About Brian — Vylera"
-  description="About Brian Ashman, builder of Vylera and the V Suite: VeyraLabs, Vyko Lang, Veyra, and Vyko SDK."
+  description="Brian Ashman builds security tools and the systems to practice on. Looking for work in security engineering."
 >
-  <section class="max-w-4xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24">
-    <p class="label text-accent mb-3">About</p>
-    <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-ink mb-6">
-      Built by Brian Ashman.
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-28 sm:pb-32">
+    <p class="label text-accent mb-5">About · Brian Ashman</p>
+    <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl leading-[1.04] tracking-tight text-ink max-w-4xl mb-8">
+      I'm Brian. I build security tools, and the systems to practice on.
     </h1>
-    <p class="font-serif text-lg sm:text-xl text-muted leading-relaxed mb-6">
-      Vylera is a solo engineering effort focused on practical, local-first tools for Linux troubleshooting, security investigation, and declarative automation.
+    <p class="font-serif text-lg sm:text-xl text-ink leading-relaxed max-w-2xl mb-8">
+      I have a B.S. in Cybersecurity and Information Assurance from WGU and 12 industry certifications, including CySA+ and PenTest+. I work across security, IT operations and software engineering.
     </p>
-    <p class="text-[1rem] text-ink/90 leading-relaxed mb-10">
-      Across the suite, the goal is consistent: build focused software that teaches or automates real systems work without requiring cloud accounts, telemetry trackers, or fragile setup.
+    <div class="flex flex-wrap gap-3">
+      <a href={linkedin} target="_blank" rel="noopener noreferrer" class="btn-primary">LinkedIn <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/brianashman" target="_blank" rel="noopener noreferrer" class="btn-secondary">GitHub ↗</a>
+    </div>
+  </section>
+
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-20 border-t border-line">
+    <p class="label mb-3">The path</p>
+    <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-4">One project led to the next.</h2>
+    <p class="text-muted leading-relaxed max-w-2xl mb-12">
+      I build tools that solve problems I run into, with and without AI. I'm also learning C++ and systems programming.
     </p>
 
-    <div class="border-t border-line pt-10 mb-12">
-      <p class="label mb-5">What each project demonstrates</p>
-      <dl class="divide-y divide-line border-t border-b border-line text-[0.98rem]">
-        <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6">
-          <dt class="sm:col-span-3 font-serif text-xl text-ink">
-            <a href="/veyra-labs" class="text-ink hover:text-accent no-underline">VeyraLabs</a>
-          </dt>
-          <dd class="sm:col-span-9 text-muted leading-relaxed">
-            Systems UI, local-first desktop/web architecture, VM &amp; container orchestration (VMware, <code>systemd-nspawn</code>), and deterministic machine-state grading.
-          </dd>
-        </div>
-        <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6">
-          <dt class="sm:col-span-3 font-serif text-xl text-ink">
-            <a href="/vyko-lang" class="text-ink hover:text-accent no-underline">Vyko Lang</a>
-          </dt>
-          <dd class="sm:col-span-9 text-muted leading-relaxed">
-            Language design, modular ANTLR4 grammar authoring (<code>.g4</code>), AST modeling, and C# / .NET 11 tooling.
-          </dd>
-        </div>
-        <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6">
-          <dt class="sm:col-span-3 font-serif text-xl text-ink">
-            <a href="/veyra" class="text-ink hover:text-accent no-underline">Veyra</a>
-          </dt>
-          <dd class="sm:col-span-9 text-muted leading-relaxed">
-            Discrete simulation, synthetic cybersecurity telemetry, deterministic seeding, Native AOT performance, and multi-format log export.
-          </dd>
-        </div>
-        <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6">
-          <dt class="sm:col-span-3 font-serif text-xl text-ink">
-            <a href="/vyko-sdk" class="text-ink hover:text-accent no-underline">Vyko SDK</a>
-          </dt>
-          <dd class="sm:col-span-9 text-muted leading-relaxed">
-            Modular .NET library design, dependency injection facades (<code>Vyko.Api</code>), and file integrity service contracts.
-          </dd>
-        </div>
-      </dl>
-    </div>
+    <ol class="list-none p-0 m-0">
+      {path.map((step) => (
+        <li class="reveal relative border-l-2 border-line pl-6 sm:pl-10 pb-14 last:pb-0">
+          <span class="absolute -left-[7px] top-1.5 w-3 h-3 bg-accent" aria-hidden="true"></span>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            <div class="lg:col-span-5">
+              <p class="label text-accent mb-2">{step.when}</p>
+              <h3 class="font-serif text-2xl sm:text-3xl text-ink mb-3">
+                <a href={step.href} class="text-ink hover:text-accent no-underline">{step.name} <span aria-hidden="true" class="text-accent">→</span></a>
+              </h3>
+              <p class="text-ink leading-relaxed mb-3">{step.text}</p>
+              <p class="text-sm text-muted leading-relaxed">{step.shows}</p>
+            </div>
+            <div class="lg:col-span-7 min-w-0">
+              {step.flow && (
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2" aria-label={`${step.name}: ${step.flow.join(', then ')}`} role="img">
+                  {step.flow.map((part, i) => (
+                    <Fragment>
+                      {i > 0 && <span class="self-center text-accent font-mono rotate-90 sm:rotate-0" aria-hidden="true">→</span>}
+                      <span class="flex-1 text-center font-mono text-sm border border-rule bg-surface text-ink rounded-[3px] px-3 py-5">{part}</span>
+                    </Fragment>
+                  ))}
+                </div>
+              )}
+              {step.code && (
+                <div class="window-frame">
+                  <div class="window-frame-bar"><span>checks.vko</span><span class="uppercase tracking-wider">Concept</span></div>
+                  <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-xs sm:text-sm leading-relaxed p-5 m-0 overflow-x-auto"><code><span class="text-[#86c2a2]">concurrent</span> {'{'}
+    <span class="text-[#86c2a2]">net:</span> diagnose {'{'} <span class="text-[#a7ac9f]">host:</span> <span class="text-[#dcb05a]">"db.internal"</span> {'}'}
+    <span class="text-[#86c2a2]">net:</span> diagnose {'{'} <span class="text-[#a7ac9f]">host:</span> <span class="text-[#dcb05a]">"api.internal"</span> {'}'}
+{'}'}</code></pre>
+                </div>
+              )}
+              {step.video && <LabVideo title="VeyraLabs — a real repair" />}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
 
-    <div class="margin-note mb-10">
-      <p class="label mb-1.5">How these projects are built</p>
-      <p class="text-[0.98rem] text-ink/90 leading-relaxed">
-        As documented in the Veyra README, AI coding agents are used under human direction to write implementation, tests, and documentation, while Brian sets goals, requirements, architecture, reviews results, and makes project decisions.
-      </p>
-    </div>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-20 border-t border-line">
+    <p class="label mb-3">Certifications</p>
+    <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-8">Twelve, plus the degree behind them.</h2>
+    <ul class="flex flex-wrap gap-3 list-none p-0 m-0">
+      {certs.map((cert) => {
+        const size = (cert.size ?? 'sm') as keyof typeof span;
+        return (
+          <li class:list={['reveal grow flex flex-col justify-end border rounded-[3px] bg-surface p-4 sm:p-5', span[size], size === 'lg' ? 'border-accent border-t-4 min-h-40' : 'border-line min-h-24']}>
+            <span class:list={['font-serif text-ink leading-tight', type[size]]}>{cert.name}</span>
+            <span class="text-xs text-muted mt-1">{cert.by}</span>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="margin-note mt-6 font-serif text-lg text-ink">B.S. Cybersecurity and Information Assurance, WGU</p>
+  </section>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <a
-        href="https://github.com/brianashman"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-primary"
-      >
-        GitHub (@brianashman) <span aria-hidden="true">↗</span>
-      </a>
-      <a
-        href="https://github.com/vylera"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-secondary"
-      >
-        Vylera org ↗
-      </a>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-12 sm:py-20 border-t border-line">
+    <p class="font-serif text-2xl sm:text-4xl leading-snug text-ink max-w-3xl mb-8">
+      I'm looking for work in security engineering, and I'm open to security operations, automation and software roles. LinkedIn is the best way to reach me.
+    </p>
+    <div class="flex flex-wrap gap-3 mb-10">
+      <a href={linkedin} target="_blank" rel="noopener noreferrer" class="btn-primary">LinkedIn <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/vylera" target="_blank" rel="noopener noreferrer" class="btn-secondary">Vylera on GitHub ↗</a>
     </div>
+    <p class="text-sm text-muted leading-relaxed max-w-2xl">
+      How these are built: AI coding agents write implementation, tests and documentation under my direction. I set the goals, requirements and architecture, review the results and make the decisions.
+    </p>
   </section>
 </BaseLayout>

@@ -1,0 +1,44 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<div class="window-frame" data-lab-video>
+  <div class="window-frame-bar">
+    <span>{title}</span>
+    <button type="button" class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Play</button>
+  </div>
+  <video
+    class="w-full h-auto block aspect-[16/10] bg-[#121411]"
+    width="1440"
+    height="900"
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    poster="/media/veyralabs-repair.webp"
+    aria-label="Recording of VeyraLabs: a failed inventory service is inspected and fixed in the terminal, then scored 100 out of 100."
+  >
+    <source src="/media/veyralabs-repair.mp4" type="video/mp4" />
+  </video>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('[data-lab-video]').forEach((frame) => {
+      const video = frame.querySelector('video')!;
+      const button = frame.querySelector('button')!;
+      if (frame.dataset.bound) return;
+      frame.dataset.bound = '1';
+      const label = () => (button.textContent = video.paused ? 'Play' : 'Pause');
+      video.addEventListener('play', label);
+      video.addEventListener('pause', label);
+      video.muted = true;
+      button.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+      if (!still) video.play().catch(label);
+    });
+  });
+</script>

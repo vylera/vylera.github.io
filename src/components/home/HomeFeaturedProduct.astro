@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import labPartnerImg from '../../assets/screenshots/lab-partner.png';
+import LabVideo from '../LabVideo.astro';
 ---
 
 <section class="max-w-6xl mx-auto px-5 sm:px-8 pb-16 sm:pb-24">
@@ -23,20 +22,8 @@ import labPartnerImg from '../../assets/screenshots/lab-partner.png';
         </div>
 
         <div>
-          <div class="window-frame mb-5">
-            <div class="window-frame-bar">
-              <span>VeyraLabs — Ticket &amp; terminal</span>
-              <span class="hidden sm:inline">Simulated Ubuntu</span>
-            </div>
-            <a href="/veyra-labs" class="block focus-visible:outline-none">
-              <Image
-                src={labPartnerImg}
-                alt="VeyraLabs interface showing a ticket for a down inventory API, a terminal diagnosing a permission error, and the local lab partner panel."
-                class="w-full h-auto block aspect-[16/10] object-cover object-top"
-                loading="eager"
-                decoding="async"
-              />
-            </a>
+          <div class="mb-5">
+            <LabVideo title="VeyraLabs — a real repair" />
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <a href="/veyra-labs" class="btn-primary text-sm py-2 px-4">
@@ -59,7 +46,7 @@ import labPartnerImg from '../../assets/screenshots/lab-partner.png';
             <span class="font-mono text-xs text-muted border border-line px-2 py-0.5 rounded-[2px]">Experimental</span>
           </div>
           <p class="font-serif text-[1.08rem] text-muted leading-relaxed mb-5">
-            A declarative DSL for IT automation, cybersecurity, and systems administration. Readable blocks, structured results, and concurrency built into the syntax.
+            A declarative DSL for IT automation, cybersecurity, and systems administration. Readable blocks, structured results, designed around built-in concurrency.
           </p>
         </div>
 
