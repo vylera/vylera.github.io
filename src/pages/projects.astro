@@ -25,6 +25,10 @@ const projects = [
     credit: 'Built with AI agents',
     line: "Shows AI agents what's in a C# or TypeScript codebase without reading every file." },
 ];
+
+// The two flagships stay in view. The rest sit in one section that opens.
+const groups = [true, false].map((big) => projects.filter((p) => !!p.big === big));
+const moreNames = groups[1].map((p) => p.name).join(' · ');
 ---
 
 <BaseLayout title="Projects — Vylera" description="Everything Brian Ashman is building: Vyko Lang, Veyra Labs, Veyra, Vyko SDK, SentinelFIM and outline.">
@@ -42,9 +46,20 @@ const projects = [
       <span class="text-sm text-muted ml-1" data-count aria-live="polite"></span>
     </div>
 
-    <ul class="grid grid-cols-1 md:grid-cols-6 gap-6 list-none p-0 m-0">
-      {projects.map((p) => (
-        <li class:list={['pj flex flex-col border border-line rounded-[3px] bg-surface overflow-hidden', p.big ? 'md:col-span-3' : 'md:col-span-2']} data-tags={p.tags}>
+    {groups.map((group, i) => {
+      const Box = i ? 'details' : 'div';
+      return (
+    <Box class:list={[i && 'pj-more mt-10 border-t border-line']} data-more={i ? '' : undefined}>
+      {i > 0 && (
+        <summary class="cursor-pointer list-none flex flex-wrap items-center gap-x-4 gap-y-1 px-3 -mx-3 py-5 text-ink hover:text-accent">
+          <span class="pj-chevron text-accent" aria-hidden="true">›</span>
+          <span class="font-serif text-2xl">More projects</span>
+          <span class="text-sm text-muted">{moreNames}</span>
+        </summary>
+      )}
+    <ul class:list={['grid grid-cols-1 gap-6 list-none p-0 m-0', i ? 'sm:grid-cols-2 lg:grid-cols-4 pt-1' : 'md:grid-cols-2']}>
+      {group.map((p) => (
+        <li class="pj flex flex-col border border-line rounded-[3px] bg-surface overflow-hidden" data-tags={p.tags}>
           <a href={p.href} class="block bg-[#121411] aspect-[16/10] overflow-hidden" tabindex="-1" aria-hidden="true">
             {p.id === 'veyra-labs' && <Image src={labImg} alt="" widths={[600, 1100]} sizes="(min-width: 768px) 540px, 92vw" class="pj-art w-full h-full object-cover object-right-top" />}
             {p.id === 'sentinelfim' && <img src="/media/sentinelfim/monitor.webp" alt="" loading="lazy" class="pj-art w-full h-full object-cover object-left-top" />}
@@ -92,6 +107,9 @@ const projects = [
         </li>
       ))}
     </ul>
+    </Box>
+      );
+    })}
   </section>
 </BaseLayout>
 
@@ -100,10 +118,13 @@ const projects = [
   .pj:hover { border-color: var(--accent); }
   .pj-art { transition: transform 400ms ease; }
   .pj:hover .pj-art { transform: scale(1.03); }
+  summary::-webkit-details-marker { display: none; }
+  .pj-chevron { display: inline-block; font-size: 1.5rem; line-height: 1; transition: transform 200ms ease; }
+  .pj-more[open] .pj-chevron { transform: rotate(90deg); }
   /* Filtering fades the others back, so nothing jumps around. */
   .pj[data-dim] { opacity: 0.25; }
   @media (prefers-reduced-motion: reduce) {
-    .pj, .pj-art { transition: none; }
+    .pj, .pj-art, .pj-chevron { transition: none; }
     .pj:hover .pj-art { transform: none; }
   }
 </style>
@@ -117,6 +138,9 @@ const projects = [
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const cards = [...document.querySelectorAll<HTMLElement>('.pj')];
     const count = bar.querySelector('[data-count]')!;
+    // A filter opens "More projects" when a match is in there, and "Everything" puts it back.
+    const more = document.querySelector<HTMLDetailsElement>('[data-more]')!;
+    let openedByFilter = false;
     buttons.forEach((button) =>
       button.addEventListener('click', () => {
         const tag = button.dataset.filter!;
@@ -127,6 +151,8 @@ const projects = [
           card.toggleAttribute('data-dim', !match);
           if (match) shown++;
         });
+        if (tag !== 'all' && !more.open && more.querySelector(`.pj[data-tags~="${tag}"]`)) more.open = openedByFilter = true;
+        else if (tag === 'all' && openedByFilter) more.open = openedByFilter = false;
         count.textContent = tag === 'all' ? '' : `${shown} of ${cards.length} match`;
       }),
     );
