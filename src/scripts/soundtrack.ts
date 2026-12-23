@@ -15,6 +15,8 @@ let current: Playing | undefined;
 let index = 0;
 let on = false;
 let changing = false;
+let held = false; // the music was on when a video with sound took over, and comes back after it
+let resumeTimer = 0;
 let frame = 0;
 let timer = 0;
 let pauseTimer = 0;
@@ -81,7 +83,9 @@ function watch() {
   if (left < FADE) start(next, Math.max(0.2, left));
 }
 
-function turnOn() {
+function turnOn(fade = 0.8) {
+  held = false;
+  window.clearTimeout(resumeTimer);
   if (!ctx) {
     ctx = new AudioContext();
     analyser = ctx.createAnalyser();
@@ -96,8 +100,8 @@ function turnOn() {
   window.clearTimeout(pauseTimer);
   ctx.resume();
   master.gain.value = 0;
-  ramp(master, level(), 0.8);
-  if (!current) start(index, 0.8);
+  ramp(master, level(), fade);
+  if (!current) start(index, fade);
   timer = window.setInterval(watch, 500);
   show();
 }
@@ -112,38 +116,55 @@ function turnOff() {
   show();
 }
 
-// The line is two threads, like the two leaves of the logo. Low, middle and high parts of the music each bend it in their
-// own slow wave. It eases flat when the music stops, and nothing is drawn while it is off or the tab is hidden.
+// Off, the canvas is a music note drawn like the logo's strokes. Turning the music on lets the note's flag flow out into a
+// line of two threads that the low, middle and high parts of the music bend; turning it off draws it back into the note.
 const BANDS = [[1, 8], [8, 48], [48, 180]];
 const energy = [0, 0, 0];
 const peak = [60, 40, 20];
 const bins = new Uint8Array(512);
-let presence = 0; // 0 flat, 1 fully moving
+const MORPH = 650; // milliseconds from note to line
+let shape = 0; // 0 note, 1 line
 let phase = 0;
 let last = 0;
-let colour = '';
+
+type Point = [number, number];
+const curve = (p: Point[], t: number): Point => {
+  const u = 1 - t;
+  return [0, 1].map((k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]) as Point;
+};
+// The flag, and the thinner thread beside it, in the note's 20 by 20 box.
+const FLAGS: Point[][] = [
+  [[9.6, 2.6], [10.4, 7.2], [18.4, 6.4], [15.2, 13]],
+  [[9.6, 5.6], [11.4, 8.8], [15.6, 8.6], [15.2, 12]],
+];
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function draw(time: number) {
   frame = 0;
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-sound-line]');
+  const canvas = find<HTMLCanvasElement>('[data-sound-line]');
   if (!canvas || document.hidden) return;
-  const ratio = window.devicePixelRatio || 1;
-  const width = 48;
-  const height = 20;
-  if (canvas.width !== Math.round(width * ratio)) {
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-  }
-  const g = canvas.getContext('2d')!;
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
-  g.clearRect(0, 0, width, height);
-  colour ||= getComputedStyle(canvas).color;
-
   const step = Math.min(64, last ? time - last : 16);
   last = time;
   const moving = !still.matches;
-  presence = moving ? presence + ((on ? 1 : 0) - presence) * Math.min(1, step / 220) : 0.5;
-  if (moving && analyser) {
+  const goal = on ? 1 : 0;
+  shape = moving ? Math.max(0, Math.min(1, shape + (on ? step : -step) / MORPH)) : goal;
+  const m = shape * shape * (3 - 2 * shape);
+
+  // The button grows with the shape, and the pause symbol grows in beside the line.
+  const width = mix(20, 48, m);
+  const height = 20;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.style.width = `${width}px`;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const pause = find<HTMLElement>('.sound-pause');
+  if (pause) {
+    pause.style.width = `${14 * m}px`;
+    pause.style.marginRight = `${6 * m}px`;
+    pause.style.opacity = String(m);
+  }
+
+  if (moving && on && analyser) {
     analyser.getByteFrequencyData(bins);
     BANDS.forEach(([from, to], i) => {
       let sum = 0;
@@ -151,30 +172,71 @@ function draw(time: number) {
       const mean = sum / (to - from);
       // Measured against its own recent loudest, so quiet tracks move the line as much as loud ones.
       peak[i] = Math.max(mean, peak[i] * 0.999, 20);
-      const target = mean / peak[i];
-      energy[i] += (target ** 3 - energy[i]) * Math.min(1, step / (target ** 3 > energy[i] ? 90 : 320));
+      const target = (mean / peak[i]) ** 3;
+      energy[i] += (target - energy[i]) * Math.min(1, step / (target > energy[i] ? 90 : 320));
     });
     phase += step / 1000;
-  } else energy.fill(0.5);
+  } else if (!moving) energy.fill(0.5);
 
-  g.strokeStyle = colour;
+  const g = canvas.getContext('2d')!;
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
   g.lineCap = 'round';
-  for (const [offset, thickness, alpha] of [[1.7, 1, 0.4], [0, 1.75, 1]]) {
-    g.lineWidth = thickness;
-    g.globalAlpha = alpha;
+  const ink = getComputedStyle(canvas.closest('button')!).color;
+  const accent = getComputedStyle(canvas).color;
+
+  // Stem and head draw back into the flag as it flows away.
+  const rest = Math.max(0, 1 - m * 1.8);
+  if (rest > 0) {
+    g.globalAlpha = rest;
+    g.strokeStyle = g.fillStyle = ink;
+    g.lineWidth = 1.7;
     g.beginPath();
-    for (let x = 2; x <= width - 2; x += 1) {
-      const t = (x - 2) / (width - 4);
-      const bend =
-        energy[0] * 4.6 * Math.sin(t * 6.3 - phase * 1.7 + offset) +
-        energy[1] * 2.6 * Math.sin(t * 11 + phase * 2.3 + offset * 1.6) +
-        energy[2] * 1.3 * Math.sin(t * 19 - phase * 3.4 + offset * 2.2);
-      const y = height / 2 + Math.sin(Math.PI * t) * presence * bend;
-      x === 2 ? g.moveTo(x, y) : g.lineTo(x, y);
-    }
+    g.moveTo(9.6, 2.6);
+    g.lineTo(9.6, mix(2.6, 15, rest));
     g.stroke();
+    g.beginPath();
+    g.ellipse(6.6, 15.4, 3.7 * rest, 2.9 * rest, -0.38, 0, Math.PI * 2);
+    g.fill();
   }
-  if (moving && (on || presence > 0.02)) frame = requestAnimationFrame(draw);
+
+  [1, 0].forEach((thread) => {
+    const offset = thread * 1.7;
+    const points = 32;
+    for (const [colour, alpha] of [[ink, 1 - m], [accent, m]] as const) {
+      if (alpha <= 0) continue;
+      g.strokeStyle = colour;
+      g.globalAlpha = alpha * (thread ? 0.4 : 1);
+      const path: Point[] = [];
+      for (let i = 0; i <= points; i++) {
+        const t = i / points;
+        const bend =
+          energy[0] * 4.6 * Math.sin(t * 6.3 - phase * 1.7 + offset) +
+          energy[1] * 2.6 * Math.sin(t * 11 + phase * 2.3 + offset * 1.6) +
+          energy[2] * 1.3 * Math.sin(t * 19 - phase * 3.4 + offset * 2.2);
+        const flag = curve(FLAGS[thread], t);
+        path.push([mix(flag[0], 2 + t * (width - 4), m), mix(flag[1], height / 2 + Math.sin(Math.PI * t) * bend, m)]);
+      }
+      // The faint thread is one even stroke, so it has no darker joints. The main one is thick where the flag leaves
+      // the stem and thins to its tip, until it evens out into the line.
+      const tapered = !thread && m < 1;
+      g.beginPath();
+      path.forEach(([x, y], i) => {
+        if (!tapered) return i ? g.lineTo(x, y) : g.moveTo(x, y);
+        if (!i) return;
+        g.lineWidth = mix(mix(2.6, 0.9, i / points), 1.75, m);
+        g.beginPath();
+        g.moveTo(...path[i - 1]);
+        g.lineTo(x, y);
+        g.stroke();
+      });
+      if (!tapered) {
+        g.lineWidth = thread ? 1 : 1.75;
+        g.stroke();
+      }
+    }
+  });
+  g.globalAlpha = 1;
+  if (moving && (on || shape > 0)) frame = requestAnimationFrame(draw);
 }
 
 function animate() {
@@ -183,7 +245,7 @@ function animate() {
   frame = requestAnimationFrame(draw);
 }
 
-const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
+const find = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector);
 
 function openPanel(open: boolean) {
   const panel = find('[data-sound-panel]');
@@ -202,7 +264,17 @@ function show() {
   find('[data-sound-volume]')!.hidden = !on;
   find<HTMLInputElement>('[data-volume]')!.value = String(volume);
   if (!on) openPanel(false);
-  if (analyser) animate();
+  animate();
+}
+
+const audible = (video: HTMLVideoElement) => !video.paused && !video.ended && !video.muted && video.volume > 0;
+
+// The music returns once no video is making sound. The short wait rides out a video that pauses only to jump elsewhere.
+function comeBack() {
+  window.clearTimeout(resumeTimer);
+  resumeTimer = window.setTimeout(() => {
+    if (held && ![...document.querySelectorAll('video')].some(audible)) turnOn(2);
+  }, 400);
 }
 
 if ('AudioContext' in window) {
@@ -210,16 +282,31 @@ if ('AudioContext' in window) {
     const target = event.target as Element;
     if (target.closest('[data-volume-button]')) openPanel(find('[data-sound-panel]')!.hidden);
     else if (!target.closest('[data-sound-panel]')) openPanel(false);
-    if (target.closest('[data-sound-toggle]')) on ? turnOff() : turnOn();
+    if (target.closest('[data-sound-toggle]')) {
+      if (on) turnOff();
+      else {
+        // Choosing the music over a playing video pauses the video.
+        document.querySelectorAll('video').forEach((video) => audible(video) && video.pause());
+        turnOn();
+      }
+    }
     else if (target.closest('[data-sound-next]') && on) start((index + 1) % TRACKS.length, 1);
   });
-  // A video with sound takes over. Media events do not bubble, so listen on the way down.
+  // Only one of them ever sounds. A video with sound takes over, however it was started. Media events do not bubble,
+  // so listen on the way down.
   const videoHeard = (event: Event) => {
     const video = event.target;
-    if (video instanceof HTMLVideoElement && !video.paused && !video.muted && video.volume > 0) turnOff();
+    if (!(video instanceof HTMLVideoElement) || !audible(video) || !on) return;
+    turnOff();
+    held = true;
+  };
+  const videoStopped = (event: Event) => {
+    if (event.target instanceof HTMLVideoElement && !event.target.muted) comeBack();
   };
   document.addEventListener('play', videoHeard, true);
   document.addEventListener('volumechange', videoHeard, true);
+  document.addEventListener('pause', videoStopped, true);
+  document.addEventListener('ended', videoStopped, true);
   document.addEventListener('input', (event) => {
     const slider = event.target;
     if (!(slider instanceof HTMLInputElement) || !slider.matches('[data-volume]')) return;
@@ -235,16 +322,15 @@ if ('AudioContext' in window) {
     find('[data-volume-button]')!.focus();
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && analyser) animate();
+    if (!document.hidden) animate();
   });
   // The line takes the theme's accent colour.
   new MutationObserver(() => {
-    colour = '';
-    if (analyser) animate();
+    animate();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('astro:after-swap', () => {
-    colour = '';
     show();
+    comeBack();
   });
   still.addEventListener('change', show);
   show();
