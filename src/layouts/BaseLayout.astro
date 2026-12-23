@@ -66,7 +66,7 @@ const ogImageUrl = new URL(image, Astro.site).toString();
     <SiteFooter />
 
     <script is:inline>
-      (function () {
+      function initReveal() {
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var items = document.querySelectorAll('.reveal');
         if (reduced || !('IntersectionObserver' in window)) {
@@ -80,9 +80,18 @@ const ogImageUrl = new URL(image, Astro.site).toString();
               obs.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        }, { threshold: 0.05, rootMargin: '0px 0px -16px 0px' });
         items.forEach(function (el) { obs.observe(el); });
-      })();
+      }
+      document.addEventListener('astro:page-load', initReveal);
+      document.addEventListener('astro:after-swap', function () {
+        try {
+          var saved = localStorage.getItem('vylera-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      });
     </script>
   </body>
 </html>

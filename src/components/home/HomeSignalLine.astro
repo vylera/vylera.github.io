@@ -22,7 +22,7 @@
 </div>
 
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var line = document.getElementById('home-signal-path');
     if (!line) return;
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,14 +32,19 @@
     }
 
     function update() {
+      var el = document.getElementById('home-signal-path');
+      if (!el) return;
       var doc = document.documentElement;
       var max = Math.max(1, doc.scrollHeight - window.innerHeight);
       var progress = Math.min(1, Math.max(0, window.scrollY / max));
-      line.setAttribute('stroke-dashoffset', String(Math.round((1 - progress) * 1000)));
+      el.setAttribute('stroke-dashoffset', String(Math.round((1 - progress) * 1000)));
     }
 
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-  })();
+    if (!window.__signalLineBound) {
+      window.__signalLineBound = true;
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+    }
+  });
 </script>
