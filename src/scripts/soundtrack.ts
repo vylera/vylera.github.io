@@ -196,8 +196,7 @@ function show() {
   const toggle = find<HTMLButtonElement>('[data-sound-toggle]');
   if (!toggle) return;
   toggle.hidden = false;
-  toggle.setAttribute('aria-pressed', String(on));
-  toggle.title = on ? 'Turn the music off' : 'Turn on music';
+  toggle.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
   toggle.dataset.on = on ? '1' : '';
   find('.sound-next')!.hidden = !on;
   find('[data-sound-volume]')!.hidden = !on;

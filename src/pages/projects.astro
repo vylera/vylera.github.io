@@ -8,19 +8,18 @@ const filters = [
   { id: 'security', label: 'Security' },
   { id: 'learning', label: 'Learning' },
   { id: 'automation', label: 'Automation' },
-  { id: 'hand', label: 'Hand-crafted' },
 ];
 
 const projects = [
-  { id: 'vyko-lang', credit: 'Hand-crafted', name: 'Vyko Lang', href: '/vyko-lang', status: 'Experimental · parser only', tags: 'automation security hand', big: true,
+  { id: 'vyko-lang', name: 'Vyko Lang', href: '/vyko-lang', status: 'Experimental · parser only', tags: 'automation security', big: true,
     line: 'A language for IT and security work that reads like a description of what you want.' },
-  { id: 'veyra-labs', credit: 'Built with AI agents', name: 'Veyra Labs', href: '/veyra-labs', status: 'Early build', tags: 'learning security', big: true,
+  { id: 'veyra-labs', name: 'Veyra Labs', href: '/veyra-labs', status: 'Early build', tags: 'learning security', big: true,
     line: 'Practice fixing broken Linux servers and investigating alerts on your own computer.' },
-  { id: 'veyra', credit: 'Built with AI agents', name: 'Veyra', href: '/veyra', status: 'Early development · command line', tags: 'security learning',
+  { id: 'veyra', name: 'Veyra', href: '/veyra', status: 'Early development · command line', tags: 'security learning',
     line: 'Simulates a small company and writes the logs an attack would leave behind.' },
-  { id: 'vyko-sdk', credit: 'Mostly hand-crafted', name: 'Vyko SDK', href: '/vyko-sdk', status: 'In development', tags: 'security automation hand',
+  { id: 'vyko-sdk', name: 'Vyko SDK', href: '/vyko-sdk', status: 'In development', tags: 'security automation',
     line: '.NET building blocks for checking that files have not changed.' },
-  { id: 'sentinelfim', credit: 'Hand-crafted', name: 'SentinelFIM', href: '/sentinelfim', status: 'v1.0.0 · maintenance only', tags: 'security hand',
+  { id: 'sentinelfim', name: 'SentinelFIM', href: '/sentinelfim', status: 'v1.0.0 · maintenance only', tags: 'security',
     line: 'My first completed project: a monitor that reports edited and deleted files.' },
 ];
 ---
@@ -76,7 +75,7 @@ const projects = [
             )}
           </a>
           <div class="p-5 flex flex-col gap-2 grow">
-            <p class="font-mono text-xs text-muted m-0 flex flex-wrap items-center justify-between gap-2">{p.status}<span class="credit">{p.credit}</span></p>
+            <p class="font-mono text-xs text-muted m-0">{p.status}</p>
             <h2 class:list={['font-serif text-ink m-0', p.big ? 'text-3xl' : 'text-2xl']}>
               <a href={p.href} class="text-ink hover:text-accent no-underline">{p.name} <span aria-hidden="true" class="text-accent">→</span></a>
             </h2>
