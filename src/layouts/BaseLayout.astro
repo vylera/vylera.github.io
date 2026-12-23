@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import LabChartRecorder from '../components/LabChartRecorder.astro';
+import CharacterField from '../components/CharacterField.astro';
 
 interface Props {
   title: string;
@@ -51,7 +51,7 @@ const ogImageUrl = new URL(image, Astro.site).toString();
     </script>
   </head>
   <body class="bg-bg text-ink antialiased min-h-screen flex flex-col">
-    <LabChartRecorder />
+    <CharacterField />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:text-ink focus:border focus:border-accent focus:px-3 focus:py-2 focus:text-sm"
