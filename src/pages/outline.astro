@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Command from '../components/Command.astro';
+
+const repo = 'https://github.com/vylera/outline';
+
+// Real output, from running outline on one file of its own source.
+const output = [
+  ['RefScanner.cs:7', 'RefHit(Line, Text)'],
+  ['RefScanner.cs:9', 'FileRefGroup(RelativePath, FullPath, Hits, ErrorLine)'],
+  ['RefScanner.cs:15', 'RefScanner: ParseOptions:17, FindRefs(results, name):19, CountIdentifiers(results, targetNames):86, StripLineComment(line):156'],
+];
+---
+
+<BaseLayout
+  title="outline — Vylera"
+  description="outline shows AI agents what's in a C# or TypeScript codebase without reading every file."
+>
+  <section class="max-w-3xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28">
+    <p class="label text-accent mb-5"><a href="/projects" class="text-accent no-underline">Projects</a> · outline</p>
+    <p class="font-mono text-xs text-muted mb-4">Command line · open source <span class="credit ml-2">Built with AI agents</span></p>
+    <h1 class="font-serif text-4xl sm:text-5xl leading-[1.08] tracking-tight text-ink mb-6">
+      Find the code without reading the whole file.
+    </h1>
+    <p class="font-serif text-lg sm:text-xl text-ink leading-relaxed mb-12">
+      AI agents can spend much of their budget reading entire files to find one thing. outline shows them what is in the code first, with line numbers, so they open only the part they need.
+    </p>
+
+    <h2 class="font-serif text-2xl text-ink mb-3">How it works</h2>
+    <p class="text-muted leading-relaxed mb-3">
+      You point it at a file or a folder. It lists the types in the code and what each one contains, and the number after each name is the line where it starts. C# is parsed properly. TypeScript gets a lighter, approximate scan.
+    </p>
+    <p class="text-muted leading-relaxed mb-12">
+      It only reads. It keeps no cache, runs nothing in the background and does not use the network.
+    </p>
+
+    <h2 class="font-serif text-2xl text-ink mb-3">An example</h2>
+    <p class="text-muted leading-relaxed mb-4">One file from outline's own source:</p>
+    <Command text="outline src/Outline/RefScanner.cs" />
+    <ul class="list-none m-0 mt-3 p-4 sm:p-5 rounded-[3px] bg-[#121411] text-[#e8e6dd] font-mono text-xs leading-relaxed space-y-2">
+      {output.map(([at, what]) => (
+        <li class="break-words pl-4 -indent-4"><span class="text-[#86c2a2]">{at}</span> {what}</li>
+      ))}
+    </ul>
+
+    <h2 class="font-serif text-2xl text-ink mt-12 mb-3">Use it</h2>
+    <p class="text-muted leading-relaxed mb-6">
+      The README has how to install it, every command, what it cannot see, and lines to paste into your project so your agents know to use it.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href={`${repo}#readme`} target="_blank" rel="noopener noreferrer" class="btn-primary">Read the README <span aria-hidden="true">↗</span></a>
+      <a href={repo} target="_blank" rel="noopener noreferrer" class="btn-secondary">Code on GitHub</a>
+    </div>
+  </section>
+</BaseLayout>
