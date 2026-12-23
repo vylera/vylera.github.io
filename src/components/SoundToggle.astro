@@ -1,7 +1,5 @@
 ---
 // Buttons for the optional soundtrack. The behaviour is in scripts/soundtrack.ts.
-// Set to true to credit the music under the volume slider.
-const SHOW_CREDIT = false;
 const button =
   'items-center justify-center h-8 border border-line rounded-[2px] bg-surface text-muted hover:text-ink hover:border-rule cursor-pointer';
 ---
@@ -30,7 +28,6 @@ const button =
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l9 6-9 6zM16 6h2v12h-2z" /></svg>
     </button>
     </div>
-    {SHOW_CREDIT && <p class="text-[0.7rem] text-muted whitespace-nowrap mt-1 mb-0">Music made with Stable Audio (AI)</p>}
   </div>
 </div>
 
