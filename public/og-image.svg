@@ -1,8 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#161815" />
   <rect x="48" y="48" width="1104" height="534" fill="none" stroke="#353a32" stroke-width="2" />
-  <path d="M96 140L128 196L160 140" fill="none" stroke="#86c2a2" stroke-width="6" stroke-linecap="square" />
-  <path d="M114 140L128 164L142 140" fill="none" stroke="#86c2a2" stroke-width="3.5" stroke-linecap="square" opacity="0.65" />
+  <svg x="96" y="130" width="72" height="64" viewBox="3 8 95 84">
+    <path d="M5 14C25 14 32 26 38 44C44 63 47 73 53 90C40 90 33 82 27 65C20 44 18 27 5 14Z" fill="#f6f5f1" />
+    <path d="M5 14C25 14 32 26 38 44C44 63 47 73 53 90C44 74 38 62 32 46C25 28 18 18 5 14Z" fill="#86c2a2" />
+    <path d="M53 90C57 58 67 28 96 10C87 34 80 68 53 90Z" fill="#86c2a2" />
+    <path d="M53 90C60 70 70 38 96 10C87 34 80 68 53 90Z" fill="#63bd96" />
+  </svg>
   <text x="184" y="182" fill="#e8e6dd" font-family="Georgia, serif" font-size="44" font-weight="600">Vylera</text>
   <text x="96" y="305" fill="#e8e6dd" font-family="Georgia, serif" font-size="60" font-weight="600">The V Suite</text>
   <text x="96" y="370" fill="#a7ac9f" font-family="system-ui, sans-serif" font-size="28">Local-first tools for Linux troubleshooting, security investigation,</text>

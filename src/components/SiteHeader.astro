@@ -1,4 +1,6 @@
 ---
+import Logo from './Logo.astro';
+
 interface Props {
   currentPath: string;
 }
@@ -17,18 +19,7 @@ const navItems = [
 <header class="sticky top-0 z-40 bg-bg border-b border-line">
   <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
     <a href="/" class="flex items-center gap-2.5 text-ink no-underline shrink-0">
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        aria-hidden="true"
-        class="text-accent shrink-0"
-      >
-        <rect x="1.5" y="1.5" width="17" height="17" stroke="currentColor" stroke-width="1.5" />
-        <path d="M5.5 6L9.5 14L14.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" />
-        <circle cx="14.5" cy="14" r="1.25" fill="currentColor" />
-      </svg>
+      <Logo class="header-mark w-6 h-[21px]" />
       <span class="font-serif text-lg font-semibold tracking-tight leading-none">Vylera</span>
       <span class="hidden lg:inline label border-l border-line pl-2.5">V Suite</span>
     </a>
@@ -123,6 +114,11 @@ const navItems = [
   :global(:root[data-theme='dark']) .theme-icon-sun { display: block; }
   :global(:root[data-theme='dark']) .theme-icon-moon { display: none; }
 </style>
+
+<script>
+  // Module scripts run once per visit, so page changes do not replay this.
+  document.querySelector('.header-mark')?.classList.add('draw');
+</script>
 
 <script is:inline>
   document.addEventListener('astro:page-load', function () {

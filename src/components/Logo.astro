@@ -1,0 +1,32 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['vylera-mark shrink-0', className]} viewBox="3 8 95 84" aria-hidden="true">
+  <path class="ink" d="M5 14C25 14 32 26 38 44C44 63 47 73 53 90C40 90 33 82 27 65C20 44 18 27 5 14Z" />
+  <path class="fold" d="M5 14C25 14 32 26 38 44C44 63 47 73 53 90C44 74 38 62 32 46C25 28 18 18 5 14Z" />
+  <path class="fold" d="M53 90C57 58 67 28 96 10C87 34 80 68 53 90Z" />
+  <path class="light" d="M53 90C60 70 70 38 96 10C87 34 80 68 53 90Z" />
+</svg>
+
+<style is:global>
+  .vylera-mark .ink { fill: #f6f5f1; }
+  .vylera-mark .fold { fill: #86c2a2; }
+  .vylera-mark .light { fill: #63bd96; }
+  :root[data-theme='light'] .vylera-mark .ink { fill: #1a1d1a; }
+  :root[data-theme='light'] .vylera-mark .fold { fill: #1f5c46; }
+  :root[data-theme='light'] .vylera-mark .light { fill: #2f8a68; }
+
+  /* Drawn in once, when the site is first opened. */
+  .vylera-mark.draw { animation: mark-draw 1100ms 150ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+  @keyframes mark-draw {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vylera-mark.draw { animation: none; }
+  }
+</style>
