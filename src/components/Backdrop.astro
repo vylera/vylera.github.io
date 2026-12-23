@@ -29,12 +29,15 @@
   const SCALE = 1.7; // pattern size: larger numbers give smaller folds
   const RESOLUTION = 0.5; // canvas pixels per CSS pixel
   const MAX_FPS = 30;
+  const HERO = 0.9; // contrast at the top of the page; 1 is the full effect
+  const HIGHLIGHT = 0.7; // brightness of the glints at the top
+  const BEHIND_TEXT = 0.8; // further contrast left behind the headline and buttons
   const TRACE = 0.1; // contrast below the hero, as a share of the hero's
   const FADE_FROM = 0.25; // where the melt starts and ends, in screen heights from the top of the page
   const FADE_TO = 1.15;
   const TRAIL = 10; // remembered pointer positions
   const RELAX = 1.5; // seconds for a touch to smooth out
-  const PRESS = 0.025; // strength of the pointer's mark (hero only); 0 turns it off
+  const PRESS = 0.045; // strength of the pointer's mark (hero only); 0 turns it off
   const PRESS_SIZE = 0.2; // width of the mark, in pattern units
 
   const VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -68,7 +71,11 @@ void main(){
  // Lower down: the same folds without highlights, centred on the page color.
  vec3 soft=c-mix(vec3(sp*.05),vec3(.53,.76,.64)*sp*.34,d);
  vec3 low=bg+(soft-mix(vec3(.89,.905,.875),vec3(.075,.13,.105),d))*${TRACE.toFixed(3)};
- vec3 o=mix(c,low,below)+(h(gl_FragCoord.xy)-.5)*mix(.014,.008,below);
+ // Fewer glints at the top, and calmest on the left, where the headline and buttons sit.
+ float page=y+1.-gl_FragCoord.y/r.y;
+ float text=(1.-smoothstep(.45,.8,gl_FragCoord.x/r.x))*(1.-smoothstep(.55,.95,page));
+ vec3 top=bg+(mix(soft,c,${HIGHLIGHT.toFixed(3)})-bg)*${HERO.toFixed(3)}*mix(1.,${BEHIND_TEXT.toFixed(3)},text);
+ vec3 o=mix(top,low,below)+(h(gl_FragCoord.xy)-.5)*mix(.014,.008,below);
  gl_FragColor=vec4(o,1.);}`;
 
   function start(host: HTMLElement) {
