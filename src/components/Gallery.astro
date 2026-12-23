@@ -1,0 +1,115 @@
+---
+interface Slide {
+  tab: string;
+  command?: string;
+  text: string;
+  alt: string;
+  src: string;
+  video?: boolean;
+  wide?: boolean;
+}
+interface Props {
+  label: string;
+  slides: Slide[];
+}
+const { label, slides } = Astro.props;
+---
+
+<div class="min-w-0 max-w-4xl" data-gallery role="region" aria-roledescription="carousel" aria-label={label}>
+  <div class="flex gap-1 overflow-x-auto border-b border-line mb-5">
+    {slides.map((slide, i) => (
+      <button type="button" data-tab={i} aria-current={i === 0 ? 'true' : undefined}
+        class="shrink-0 cursor-pointer border-b-2 border-transparent px-3 py-2.5 text-sm text-muted hover:text-ink aria-[current=true]:border-accent aria-[current=true]:text-ink aria-[current=true]:font-semibold">
+        {slide.tab}
+      </button>
+    ))}
+  </div>
+
+  <div class="track flex overflow-x-auto snap-x snap-mandatory" data-track tabindex="0" aria-label={`${label}: swipe or use the arrow keys`}>
+    {slides.map((slide, i) => (
+      <figure class="w-full shrink-0 snap-center m-0" aria-label={`${i + 1} of ${slides.length}: ${slide.tab}`}>
+        <div class="rounded-[3px] overflow-hidden border border-line bg-[#121411]">
+          {slide.video ? (
+            <video class="block w-full h-auto aspect-[16/10] max-sm:aspect-[4/3] max-sm:object-cover max-sm:object-left-top" width="1200" height="750" muted loop playsinline preload="none"
+              poster={`${slide.src}.webp`} aria-label={slide.alt}>
+              <source src={`${slide.src}.mp4`} type="video/mp4" />
+            </video>
+          ) : (
+            <a href={`${slide.src}.webp`} aria-label={`Open full size: ${slide.tab}`}>
+              <img class="block w-full aspect-[16/10] object-contain" width="1200" height="750" loading="lazy" decoding="async" src={`${slide.src}.webp`} alt={slide.alt} />
+            </a>
+          )}
+        </div>
+        <figcaption class="pt-3 max-w-2xl">
+          {slide.command && <code class="block text-xs text-accent mb-1 break-words">{slide.command}</code>}
+          <span class="text-ink leading-relaxed">{slide.text}</span>
+          <a href={`${slide.src}.${slide.video ? 'mp4' : 'webp'}`} class="block text-sm text-muted underline underline-offset-2 mt-2">Open full size</a>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <div class="flex items-center gap-2 mt-5">
+    <button type="button" class="btn-secondary cursor-pointer" data-step="-1">← Previous</button>
+    <button type="button" class="btn-secondary cursor-pointer" data-step="1">Next →</button>
+    <button type="button" class="ml-auto text-sm text-muted hover:text-ink underline underline-offset-2 cursor-pointer" data-play>Play</button>
+  </div>
+</div>
+
+<style>
+  .track { scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const track = root.querySelector<HTMLElement>('[data-track]')!;
+      const slides = [...track.querySelectorAll('figure')];
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+      const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+      let current = 0;
+      let inView = false;
+      // What the visitor asked for; reduced motion starts paused.
+      let wantsPlay = !still;
+      const video = () => slides[current].querySelector('video');
+      const sync = () => {
+        slides.forEach((s, i) => {
+          s.inert = i !== current;
+          const v = s.querySelector('video');
+          if (v && (i !== current || !inView || !wantsPlay)) v.pause();
+        });
+        tabs.forEach((t, i) => (i === current ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+        const v = video();
+        play.hidden = !v;
+        play.textContent = wantsPlay ? 'Pause' : 'Play';
+        if (v && inView && wantsPlay) {
+          v.muted = true;
+          v.play().catch(() => (play.textContent = 'Play'));
+        }
+      };
+      const go = (i: number) => {
+        const next = (i + slides.length) % slides.length;
+        track.scrollTo({ left: next * track.clientWidth, behavior: still ? 'auto' : 'smooth' });
+      };
+      tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+      root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+        b.addEventListener('click', () => go(current + Number(b.dataset.step))));
+      track.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        go(current + (e.key === 'ArrowRight' ? 1 : -1));
+      });
+      track.addEventListener('scroll', () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== current && slides[i]) { current = i; sync(); }
+      }, { passive: true });
+      play.addEventListener('click', () => { wantsPlay = !wantsPlay; sync(); });
+      new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }, { threshold: 0.4 }).observe(track);
+      sync();
+    });
+  });
+</script>
