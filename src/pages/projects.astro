@@ -21,13 +21,15 @@ const projects = [
     line: '.NET building blocks for checking that files have not changed.' },
   { id: 'sentinelfim', name: 'SentinelFIM', href: '/sentinelfim', status: 'v1.0.0 · maintenance only', tags: 'security',
     line: 'My first completed project: a monitor that reports edited and deleted files.' },
+  { id: 'outline', name: 'outline', href: 'https://github.com/vylera/outline', status: 'Command line · open source', tags: 'automation',
+    credit: 'Built with AI agents', line: "Shows AI agents what's in a C# or TypeScript codebase without reading every file." },
 ];
 ---
 
-<BaseLayout title="Projects — Vylera" description="Everything Brian Ashman is building: Vyko Lang, Veyra Labs, Veyra, Vyko SDK and SentinelFIM.">
+<BaseLayout title="Projects — Vylera" description="Everything Brian Ashman is building: Vyko Lang, Veyra Labs, Veyra, Vyko SDK, SentinelFIM and outline.">
   <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28">
     <p class="label text-accent mb-5">Projects</p>
-    <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] tracking-tight text-ink max-w-3xl mb-8">Five tools, one direction.</h1>
+    <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] tracking-tight text-ink max-w-3xl mb-8">Six tools, one direction.</h1>
 
     <div class="flex flex-wrap items-center gap-2 mb-8" data-filters hidden role="group" aria-label="Show projects about">
       {filters.map((f) => (
@@ -64,6 +66,11 @@ const projects = [
                 {[[106, 40], [150, 80], [186, 120], [252, 160]].map(([x, y]) => <circle cx={x} cy={y} r="5" fill="#86c2a2" />)}
               </svg>
             )}
+            {p.id === 'outline' && (
+              <pre class="pj-art m-0 h-full flex flex-col justify-center gap-2 px-5 font-mono text-xs text-[#e8e6dd]">{['. --map', '. --find Name', '. --refs Name', '. --changed'].map((args) => (
+                <span><span class="text-[#86c2a2]">outline</span> {args}</span>
+              ))}</pre>
+            )}
             {p.id === 'vyko-sdk' && (
               <div class="pj-art h-full flex flex-col justify-center gap-2 px-5 font-mono text-xs text-[#a7ac9f]">
                 {[['app.json', '5c08e2b9…', true], ['users.conf', '7be4019a…'], ['backup.ps1', '0f62d8a4…'], ['orders.csv', 'e1a5b20c…']].map(([file, hash, changed]) => (
@@ -80,6 +87,7 @@ const projects = [
               <a href={p.href} class="text-ink hover:text-accent no-underline">{p.name} <span aria-hidden="true" class="text-accent">→</span></a>
             </h2>
             <p class="text-muted leading-relaxed m-0">{p.line}</p>
+            {p.credit && <p class="m-0 mt-auto pt-2"><span class="credit">{p.credit}</span></p>}
           </div>
         </li>
       ))}
