@@ -180,6 +180,53 @@
     color: var(--muted);
   }
 
+  /* A command someone can type. Nothing else on the site uses this look. */
+  .cmd {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #121411;
+    color: #f6f5f1;
+    border-left: 3px solid #86c2a2;
+    border-radius: 3px;
+    padding: 0.4rem 0.45rem 0.4rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.55;
+  }
+
+  .cmd::before {
+    content: '>' / '';
+    color: #86c2a2;
+    font-weight: 700;
+  }
+
+  .cmd code {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: inherit;
+    background: none;
+    color: inherit;
+    padding: 0;
+    border: 0;
+  }
+
+  .cmd button {
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 1px solid #3d433b;
+    border-radius: 2px;
+    padding: 0.15rem 0.55rem;
+    color: #cfd3c9;
+    font-size: 0.68rem;
+  }
+
+  .cmd button:hover {
+    border-color: #86c2a2;
+    color: #f6f5f1;
+  }
+
   .reveal {
     opacity: 0;
     transform: translateY(12px);
@@ -207,6 +254,7 @@
   [data-lab-video] video,
   [data-play],
   [data-full],
+  .cmd button,
   [data-menu-open],
   #theme-toggle,
   #mobile-menu-toggle {

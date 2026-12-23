@@ -1,4 +1,6 @@
 ---
+import Command from './Command.astro';
+
 interface Slide {
   tab: string;
   command?: string;
@@ -41,8 +43,8 @@ const { label, slides } = Astro.props;
           )}
         </div>
         <figcaption class="pt-3 max-w-2xl">
-          {slide.command && <code class="block text-xs text-accent mb-1 break-words">{slide.command}</code>}
           <span class="text-ink leading-relaxed">{slide.text}</span>
+          {slide.command && <div class="mt-2"><Command text={slide.command} /></div>}
           <a href={`${slide.src}.${slide.video ? 'mp4' : 'webp'}`} class="block text-sm text-muted underline underline-offset-2 mt-2">Open full size</a>
         </figcaption>
       </figure>

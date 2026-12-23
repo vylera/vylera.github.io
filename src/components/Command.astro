@@ -1,0 +1,31 @@
+---
+interface Props {
+  text: string;
+  /** Adds a button that types the command into the demo terminal on the same page. */
+  run?: boolean;
+}
+const { text, run = false } = Astro.props;
+---
+
+<div class="cmd">
+  <code>{text}</code>
+  {run && <button type="button" data-run={text} aria-label={`Run ${text}`}>Run</button>}
+  <button type="button" data-copy={text} aria-label={`Copy ${text}`}>Copy</button>
+</div>
+
+<script>
+  // One listener for the whole visit, so commands on pages opened later work too.
+  document.addEventListener('click', async (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+    if (!button) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy!);
+      button.textContent = 'Copied';
+    } catch {
+      // No clipboard access: select the command so it can be copied by hand.
+      window.getSelection()?.selectAllChildren(button.parentElement!.querySelector('code')!);
+      button.textContent = 'Selected';
+    }
+    setTimeout(() => (button.textContent = 'Copy'), 1600);
+  });
+</script>
