@@ -135,7 +135,7 @@ const ogImageUrl = new URL(image, Astro.site).toString();
         lenis?.destroy();
         lenis = motion.matches
           ? undefined
-          : new Lenis({ autoRaf: true, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
+          : new Lenis({ autoRaf: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
       };
       setUp();
       motion.addEventListener('change', setUp);
