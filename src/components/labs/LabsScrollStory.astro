@@ -51,7 +51,7 @@ const stages = [
     <div class="lg:col-span-4 space-y-12 lg:space-y-0">
       {stages.map((stage, idx) => (
         <article
-          class="story-step lg:min-h-[60vh] flex flex-col justify-center py-4 lg:py-12 border-l-2 border-line pl-6 transition-colors duration-300"
+          class="story-step lg:min-h-[70vh] lg:first:min-h-[calc(100svh-3.5rem)] lg:last:min-h-[calc(100svh-3.5rem)] flex flex-col justify-center py-4 lg:py-12 border-l-2 border-line pl-6 transition-colors duration-300"
           data-stage-active={idx === 0 ? 'true' : 'false'}
           data-caption={stage.caption}
         >
@@ -69,7 +69,7 @@ const stages = [
       ))}
     </div>
 
-    <div class="hidden lg:block lg:col-span-8 lg:sticky lg:top-24">
+    <div class="hidden lg:flex lg:col-span-8 lg:sticky lg:top-14 lg:h-[calc(100svh-3.5rem)] flex-col justify-center">
       <div class="window-frame">
         <div class="window-frame-bar">
           <span data-story-caption>{stages[0].caption}</span>
