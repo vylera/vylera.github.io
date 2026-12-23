@@ -133,6 +133,7 @@ const navItems = [
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
         try { localStorage.setItem('vylera-theme', next); } catch (e) {}
+        if (window.applyLabCursor) window.applyLabCursor();
       });
     }
 

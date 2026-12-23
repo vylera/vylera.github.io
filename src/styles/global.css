@@ -215,3 +215,10 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--rule) 50%, transparent) padding-box; border: 2px solid transparent; }
 ::-webkit-scrollbar-thumb:hover { background-color: var(--rule); }
+
+/* Lab pointer: arrow and pen nib over interactive elements, drawn in theme ink/accent. */
+@media (pointer: fine) and (forced-colors: none) {
+  :root[data-cursor='lab'] { cursor: var(--cursor-arrow); }
+  :root[data-cursor='lab'] :is(input:not([type='checkbox'], [type='radio'], [type='submit']), textarea) { cursor: text; }
+  :root[data-cursor='lab'] :is(a[href], button:not(:disabled), summary, select:not(:disabled), [role='button'], [role='tab']) { cursor: var(--cursor-nib); }
+}
