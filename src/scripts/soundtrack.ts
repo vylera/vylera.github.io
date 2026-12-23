@@ -1,7 +1,8 @@
 // The optional site soundtrack. Off until a visitor turns it on, and nothing is fetched before that.
 // The script runs once per visit, so the music carries on between pages; only the header buttons are replaced.
 // Each file is matched to the promo video's loudness, so the middle of the slider (gain 1) sounds like the video at full volume.
-const TRACKS = [1, 2, 3, 4].map((n) => `/media/music/track-${n}.m4a`);
+// Played in this order, then round again. The third take is the calmest, so it starts.
+const TRACKS = [3, 4, 1, 2].map((n) => `/media/music/track-${n}.m4a`);
 const VOLUME_KEY = 'vylera-volume';
 const FADE = 3; // crossfade between tracks, seconds
 const PRELOAD = 12; // the next track is fetched this long before the current one ends
