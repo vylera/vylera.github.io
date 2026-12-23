@@ -75,7 +75,7 @@
 </section>
 
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var out = document.getElementById('term-output');
     var dot = document.getElementById('term-status-dot');
     var statusText = document.getElementById('term-status-text');
@@ -187,11 +187,12 @@
       runTyping();
     }
 
-    if (replayBtn) {
+    if (replayBtn && !replayBtn.dataset.bound) {
+      replayBtn.dataset.bound = '1';
       replayBtn.addEventListener('click', function () {
         if (reduced) renderAll();
         else runTyping();
       });
     }
-  })();
+  });
 </script>

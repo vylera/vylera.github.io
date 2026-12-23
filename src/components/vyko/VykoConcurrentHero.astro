@@ -116,7 +116,7 @@
 </section>
 
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var status = document.getElementById('vk-status');
     var logs = document.getElementById('vk-logs');
     var replay = document.getElementById('vk-replay');
@@ -189,11 +189,12 @@
     if (reduced) renderStatic();
     else play();
 
-    if (replay) {
+    if (replay && !replay.dataset.bound) {
+      replay.dataset.bound = '1';
       replay.addEventListener('click', function () {
         if (reduced) renderStatic();
         else play();
       });
     }
-  })();
+  });
 </script>

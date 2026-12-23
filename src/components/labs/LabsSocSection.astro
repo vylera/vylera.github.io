@@ -55,7 +55,7 @@
 </section>
 
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var streamEl = document.getElementById('soc-stream');
     var timelineEl = document.getElementById('soc-timeline');
     var countEl = document.getElementById('soc-count');
@@ -146,11 +146,12 @@
     if (reduced) renderAll();
     else runStream();
 
-    if (replayBtn) {
+    if (replayBtn && !replayBtn.dataset.bound) {
+      replayBtn.dataset.bound = '1';
       replayBtn.addEventListener('click', function () {
         if (reduced) renderAll();
         else runStream();
       });
     }
-  })();
+  });
 </script>

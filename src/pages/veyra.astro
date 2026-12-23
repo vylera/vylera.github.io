@@ -162,7 +162,7 @@ veyra study           # read the briefing and start investigating</code></pre>
 </BaseLayout>
 
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var list = document.getElementById('veyra-events');
     var count = document.getElementById('veyra-count');
     var replay = document.getElementById('veyra-replay');
@@ -241,11 +241,12 @@ veyra study           # read the briefing and start investigating</code></pre>
     if (reduced) renderAll();
     else play();
 
-    if (replay) {
+    if (replay && !replay.dataset.bound) {
+      replay.dataset.bound = '1';
       replay.addEventListener('click', function () {
         if (reduced) renderAll();
         else play();
       });
     }
-  })();
+  });
 </script>
