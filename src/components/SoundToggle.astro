@@ -1,5 +1,7 @@
 ---
 // Buttons for the optional soundtrack. The behaviour is in scripts/soundtrack.ts.
+// Set to true to credit the music under the volume slider.
+const SHOW_CREDIT = false;
 const button =
   'items-center justify-center h-8 border border-line rounded-[2px] bg-surface text-muted hover:text-ink hover:border-rule cursor-pointer';
 ---
@@ -21,11 +23,14 @@ const button =
       <path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />
     </svg>
   </button>
-  <div id="sound-panel" data-sound-panel hidden class="sound-panel absolute top-full right-0 mt-2 flex items-center gap-2 bg-surface border border-rule rounded-[2px] px-3 h-11 z-50">
+  <div id="sound-panel" data-sound-panel hidden class="sound-panel absolute top-full right-0 mt-2 bg-surface border border-rule rounded-[2px] px-3 py-1.5 z-50">
+    <div class="flex items-center gap-2 h-8">
     <input type="range" data-volume min="0" max="100" step="1" aria-label="Music volume" class="w-28 accent-[var(--accent)] cursor-pointer" />
     <button type="button" data-sound-next aria-label="Next track" title="Next track" class:list={[button, 'inline-flex w-8 sm:hidden']}>
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l9 6-9 6zM16 6h2v12h-2z" /></svg>
     </button>
+    </div>
+    {SHOW_CREDIT && <p class="text-[0.7rem] text-muted whitespace-nowrap mt-1 mb-0">Music made with Stable Audio (AI)</p>}
   </div>
 </div>
 
