@@ -25,16 +25,16 @@
 
 <script>
   // Settings
-  const SPEED = 0.05; // how fast the surface moves
+  const SPEED = 0.03; // how fast the surface moves
   const SCALE = 1.7; // pattern size: larger numbers give smaller folds
   const RESOLUTION = 0.5; // canvas pixels per CSS pixel
   const MAX_FPS = 30;
   // Contrast at the top of the page, around the page color; 1 is the full effect. Dark shades need more to show.
-  const HERO_LIGHT = 0.5;
-  const HERO_DARK = 0.95;
-  const HIGHLIGHT = 0.35; // shine of the glints; 0 is shape only
+  const HERO_LIGHT = 0.2;
+  const HERO_DARK = 0.4;
+  const HIGHLIGHT = 0; // shine of the glints; 0 is shape only
   const BEHIND_TEXT = 0.8; // further contrast left behind the headline and buttons
-  const TRACE = 0.1; // contrast below the hero, as a share of the hero's
+  const TRACE = 0.06; // contrast below the hero, as a share of the hero's
   const FADE_FROM = 0.25; // where the melt starts and ends, in screen heights from the top of the page
   const FADE_TO = 1.15;
   const TRAIL = 10; // remembered pointer positions
