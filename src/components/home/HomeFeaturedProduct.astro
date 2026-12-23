@@ -70,13 +70,17 @@ import labPartnerImg from '../../assets/screenshots/lab-partner.png';
               <span class="text-[0.68rem] uppercase tracking-wider">Concept</span>
             </div>
             <a href="/vyko-lang" class="block focus-visible:outline-none">
-              <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.76rem] sm:text-[0.8rem] leading-[1.68] p-5 overflow-x-auto m-0 aspect-[16/10] flex flex-col justify-center"><code><span class="text-[#86c2a2]">concurrent</span> &#123;
-    <span class="text-[#86c2a2]">integrity:</span> <span class="text-[#f6f5f1]">monitorbaseline</span> &#123;
-        <span class="text-[#a7ac9f]">sourcePath:</span> <span class="text-[#dcb05a]">"C:\Projects"</span>
-    &#125;
+              <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.72rem] sm:text-[0.76rem] leading-[1.55] p-4 sm:p-5 overflow-x-auto m-0 aspect-[16/10] flex flex-col justify-center"><code><span class="text-[#86c2a2]">let</span> target = <span class="text-[#dcb05a]">"C:\Projects"</span>
+
+<span class="text-[#86c2a2]">concurrent</span> &#123;
+    <span class="text-[#86c2a2]">integrity:</span> <span class="text-[#f6f5f1]">monitorbaseline</span> &#123; <span class="text-[#a7ac9f]">sourcePath:</span> $target &#125;
     <span class="text-[#86c2a2]">net:</span> <span class="text-[#f6f5f1]">diagnose</span> &#123; <span class="text-[#a7ac9f]">host:</span> <span class="text-[#dcb05a]">"db.internal"</span> &#125;
     <span class="text-[#86c2a2]">net:</span> <span class="text-[#f6f5f1]">portscan</span> &#123; <span class="text-[#a7ac9f]">host:</span> <span class="text-[#dcb05a]">"10.0.0.5"</span>  <span class="text-[#a7ac9f]">ports:</span> <span class="text-[#8fcb8c]">1..1024</span> &#125;
-&#125; <span class="text-[#86c2a2]">as</span> checks</code></pre>
+&#125; <span class="text-[#86c2a2]">as</span> checks
+
+$checks
+    <span class="text-[#86c2a2]">|&gt;</span> <span class="text-[#a7ac9f]">filter:</span> status == <span class="text-[#dcb05a]">"drifted"</span>
+    <span class="text-[#86c2a2]">|&gt;</span> <span class="text-[#86c2a2]">log:</span> <span class="text-[#f6f5f1]">warn</span> &#123; <span class="text-[#a7ac9f]">source:</span> <span class="text-[#dcb05a]">"integrity"</span> &#125;</code></pre>
             </a>
           </div>
           <div class="flex flex-wrap items-center gap-3">
