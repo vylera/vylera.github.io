@@ -19,10 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout your repository using git
-        uses: actions/checkout@v4
-        with:
-          # This repository has 64-character commit ids, which checkout@v4 mistakes for a branch name.
-          ref: ${{ github.ref }}
+        uses: actions/checkout@v7
       - name: Install, build, and upload your site
         uses: withastro/action@v5
         with:
