@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Gallery from '../components/Gallery.astro';
+
+const m = '/media/sentinelfim';
+const slides = [
+  { tab: 'Live monitoring', video: true, src: `${m}/monitor`, command: 'sentinelfim baseline monitor baseline.json',
+    text: 'While it watches a folder, one config file is edited and one data file is deleted. Each change raises an alert.',
+    alt: 'Recording of SentinelFIM monitoring a folder and reporting that app.json changed and orders.csv was deleted.' },
+  { tab: 'One-time check', video: true, src: `${m}/check`, command: 'sentinelfim baseline monitor baseline.json --once',
+    text: 'A single check against the baseline shows what changed, including the old and new SHA-256 hashes.',
+    alt: 'Recording of a one-time check reporting a changed hash and size for users.conf and a deleted script.' },
+  { tab: 'Create a baseline', video: true, src: `${m}/create`, command: 'sentinelfim baseline create site -r -o baseline.json',
+    text: 'The baseline is the trusted record of every file, saved as JSON or XML.',
+    alt: 'Recording of SentinelFIM saving a baseline of five files.' },
+  { tab: 'Preview', video: true, src: `${m}/preview`, command: 'sentinelfim baseline create site --preview -r',
+    text: 'A preview lists what would be included before anything is saved.',
+    alt: 'Recording of SentinelFIM counting the files and folders a baseline would include.' },
+  { tab: 'What it supports', src: `${m}/info`, command: 'sentinelfim info',
+    text: 'The tool describes its own platforms, hash algorithms, storage and formats.',
+    alt: 'SentinelFIM information screen listing supported platforms, algorithms, storage types, engines and formats.' },
+  { tab: 'The plan', src: `${m}/plan`,
+    text: 'The overview I drew while planning it. It also shows parts that are not built, such as a desktop app.',
+    alt: 'Hand-drawn style diagram of SentinelFIM: a console app over application, core and infrastructure layers, and a testing layout.' },
+];
+---
+
+<BaseLayout
+  title="SentinelFIM — Vylera"
+  description="SentinelFIM, a file integrity monitor by Brian Ashman, shown running."
+>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28">
+    <p class="label text-accent mb-5"><a href="/projects" class="text-accent no-underline">Projects</a> · SentinelFIM</p>
+    <p class="font-mono text-xs text-muted mb-4">My first completed project · v1.0.0 · maintenance only</p>
+    <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] tracking-tight text-ink max-w-3xl mb-6">
+      SentinelFIM notices when files change.
+    </h1>
+    <p class="font-serif text-lg sm:text-xl text-ink leading-relaxed max-w-2xl mb-3">
+      It records what a folder should look like, then tells you what was edited or deleted. I wrote it by hand in .NET, and it was the first project I finished.
+    </p>
+    <p class="text-muted leading-relaxed max-w-2xl mb-8">
+      These are recordings of the real program running on sample files.
+    </p>
+    <div class="flex flex-wrap gap-3 mb-12">
+      <a href="https://github.com/brianashman/sentinelfim" target="_blank" rel="noopener noreferrer" class="btn-primary">Code on GitHub <span aria-hidden="true">↗</span></a>
+      <a href="/vyko-sdk" class="btn-secondary">Planned successor: Vyko FIM →</a>
+    </div>
+    <Gallery label="SentinelFIM in action" slides={slides} />
+  </section>
+</BaseLayout>

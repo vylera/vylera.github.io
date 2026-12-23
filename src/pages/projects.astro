@@ -1,49 +1,127 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Gallery from '../components/Gallery.astro';
+import labImg from '../assets/screenshots/story-investigate.png';
 
-const m = '/media/sentinelfim';
-const slides = [
-  { tab: 'Live monitoring', video: true, src: `${m}/monitor`, command: 'sentinelfim baseline monitor baseline.json',
-    text: 'While it watches a folder, one config file is edited and one data file is deleted. Each change raises an alert.',
-    alt: 'Recording of SentinelFIM monitoring a folder and reporting that app.json changed and orders.csv was deleted.' },
-  { tab: 'One-time check', video: true, src: `${m}/check`, command: 'sentinelfim baseline monitor baseline.json --once',
-    text: 'A single check against the baseline shows what changed, including the old and new SHA-256 hashes.',
-    alt: 'Recording of a one-time check reporting a changed hash and size for users.conf and a deleted script.' },
-  { tab: 'Create a baseline', video: true, src: `${m}/create`, command: 'sentinelfim baseline create site -r -o baseline.json',
-    text: 'The baseline is the trusted record of every file, saved as JSON or XML.',
-    alt: 'Recording of SentinelFIM saving a baseline of five files.' },
-  { tab: 'Preview', video: true, src: `${m}/preview`, command: 'sentinelfim baseline create site --preview -r',
-    text: 'A preview lists what would be included before anything is saved.',
-    alt: 'Recording of SentinelFIM counting the files and folders a baseline would include.' },
-  { tab: 'What it supports', src: `${m}/info`, command: 'sentinelfim info',
-    text: 'The tool describes its own platforms, hash algorithms, storage and formats.',
-    alt: 'SentinelFIM information screen listing supported platforms, algorithms, storage types, engines and formats.' },
-  { tab: 'The plan', src: `${m}/plan`,
-    text: 'The overview I drew while planning it. It also shows parts that are not built, such as a desktop app.',
-    alt: 'Hand-drawn style diagram of SentinelFIM: a console app over application, core and infrastructure layers, and a testing layout.' },
+const filters = [
+  { id: 'all', label: 'Everything' },
+  { id: 'security', label: 'Security' },
+  { id: 'learning', label: 'Learning' },
+  { id: 'automation', label: 'Automation' },
+  { id: 'hand', label: 'Written by me' },
+];
+
+const projects = [
+  { id: 'vyko-lang', name: 'Vyko Lang', href: '/vyko-lang', status: 'Experimental · parser only', tags: 'automation security hand', big: true,
+    line: 'A language for IT and security work that reads like a description of what you want.' },
+  { id: 'veyra-labs', name: 'Veyra Labs', href: '/veyra-labs', status: 'Early build', tags: 'learning security', big: true,
+    line: 'Practice fixing broken Linux servers and investigating alerts on your own computer.' },
+  { id: 'veyra', name: 'Veyra', href: '/veyra', status: 'Early development · command line', tags: 'security learning',
+    line: 'Simulates a small company and writes the logs an attack would leave behind.' },
+  { id: 'vyko-sdk', name: 'Vyko SDK', href: '/vyko-sdk', status: 'In development', tags: 'security automation hand',
+    line: '.NET building blocks for checking that files have not changed.' },
+  { id: 'sentinelfim', name: 'SentinelFIM', href: '/sentinelfim', status: 'v1.0.0 · maintenance only', tags: 'security hand',
+    line: 'My first completed project: a monitor that reports edited and deleted files.' },
 ];
 ---
 
-<BaseLayout
-  title="Projects — Vylera"
-  description="SentinelFIM, a file integrity monitor by Brian Ashman, shown running."
->
+<BaseLayout title="Projects — Vylera" description="Everything Brian Ashman is building: Vyko Lang, Veyra Labs, Veyra, Vyko SDK and SentinelFIM.">
   <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28">
-    <p class="label text-accent mb-5">Projects · SentinelFIM</p>
-    <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] tracking-tight text-ink max-w-3xl mb-6">
-      SentinelFIM notices when files change.
-    </h1>
-    <p class="font-serif text-lg sm:text-xl text-ink leading-relaxed max-w-2xl mb-3">
-      It records what a folder should look like, then tells you what was edited or deleted. I wrote it by hand in .NET, and it was the first project I finished.
-    </p>
-    <p class="text-muted leading-relaxed max-w-2xl mb-8">
-      These are recordings of the real program running on sample files.
-    </p>
-    <div class="flex flex-wrap gap-3 mb-12">
-      <a href="https://github.com/brianashman/sentinelfim" target="_blank" rel="noopener noreferrer" class="btn-primary">Code on GitHub <span aria-hidden="true">↗</span></a>
-      <a href="/vyko-sdk" class="btn-secondary">What came next: Vyko SDK →</a>
+    <p class="label text-accent mb-5">Projects</p>
+    <h1 class="font-serif text-4xl sm:text-6xl leading-[1.06] tracking-tight text-ink max-w-3xl mb-8">Five tools, one direction.</h1>
+
+    <div class="flex flex-wrap items-center gap-2 mb-8" data-filters hidden role="group" aria-label="Show projects about">
+      {filters.map((f) => (
+        <button type="button" data-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}
+          class="cursor-pointer border border-line rounded-[2px] bg-surface px-3 py-1.5 text-sm text-muted hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent">
+          {f.label}
+        </button>
+      ))}
+      <span class="text-sm text-muted ml-1" data-count aria-live="polite"></span>
     </div>
-    <Gallery label="SentinelFIM in action" slides={slides} />
+
+    <ul class="grid grid-cols-1 md:grid-cols-6 gap-6 list-none p-0 m-0">
+      {projects.map((p) => (
+        <li class:list={['pj flex flex-col border border-line rounded-[3px] bg-surface overflow-hidden', p.big ? 'md:col-span-3' : 'md:col-span-2']} data-tags={p.tags}>
+          <a href={p.href} class="block bg-[#121411] aspect-[16/10] overflow-hidden" tabindex="-1" aria-hidden="true">
+            {p.id === 'veyra-labs' && <Image src={labImg} alt="" widths={[600, 1100]} sizes="(min-width: 768px) 540px, 92vw" class="pj-art w-full h-full object-cover object-right-top" />}
+            {p.id === 'sentinelfim' && <img src="/media/sentinelfim/monitor.webp" alt="" loading="lazy" class="pj-art w-full h-full object-cover object-left-top" />}
+            {p.id === 'vyko-lang' && (
+              <pre class="pj-art m-0 h-full p-5 sm:p-7 font-mono text-[0.72rem] sm:text-sm leading-relaxed text-[#e8e6dd]"><span class="text-[#86c2a2]">concurrent</span> {'{'}
+    <span class="text-[#86c2a2]">integrity:</span> monitorbaseline
+    <span class="text-[#86c2a2]">net:</span> diagnose
+    <span class="text-[#86c2a2]">net:</span> portscan
+{'}'} <span class="text-[#86c2a2]">as</span> checks</pre>
+            )}
+            {p.id === 'veyra' && (
+              <svg class="pj-art w-full h-full" viewBox="0 0 320 200">
+                {[40, 80, 120, 160].map((y, lane) => (
+                  <>
+                    <path d={`M16 ${y}H304`} stroke="#353a32" />
+                    {[30, 58, 97, 131, 188, 214, 252, 287].map((x) => <rect x={x + lane * 7} y={y - 5} width="2" height="10" fill="#6d7268" />)}
+                  </>
+                ))}
+                <path d="M106 40L150 80L186 120L252 160" fill="none" stroke="#86c2a2" stroke-width="2" />
+                {[[106, 40], [150, 80], [186, 120], [252, 160]].map(([x, y]) => <circle cx={x} cy={y} r="5" fill="#86c2a2" />)}
+              </svg>
+            )}
+            {p.id === 'vyko-sdk' && (
+              <div class="pj-art h-full flex flex-col justify-center gap-2 px-5 font-mono text-xs text-[#a7ac9f]">
+                {[['app.json', '5c08e2b9…', true], ['users.conf', '7be4019a…'], ['backup.ps1', '0f62d8a4…'], ['orders.csv', 'e1a5b20c…']].map(([file, hash, changed]) => (
+                  <div class:list={['flex justify-between gap-3 border rounded-[2px] px-3 py-1.5', changed ? 'border-[#dcb05a] text-[#dcb05a]' : 'border-[#353a32]']}>
+                    <span>{file}</span><span>{hash}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </a>
+          <div class="p-5 flex flex-col gap-2 grow">
+            <p class="font-mono text-xs text-muted m-0">{p.status}</p>
+            <h2 class:list={['font-serif text-ink m-0', p.big ? 'text-3xl' : 'text-2xl']}>
+              <a href={p.href} class="text-ink hover:text-accent no-underline">{p.name} <span aria-hidden="true" class="text-accent">→</span></a>
+            </h2>
+            <p class="text-muted leading-relaxed m-0">{p.line}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   </section>
 </BaseLayout>
+
+<style>
+  .pj { transition: border-color 200ms ease, opacity 250ms ease; }
+  .pj:hover { border-color: var(--accent); }
+  .pj-art { transition: transform 400ms ease; }
+  .pj:hover .pj-art { transform: scale(1.03); }
+  /* Filtering fades the others back, so nothing jumps around. */
+  .pj[data-dim] { opacity: 0.25; }
+  @media (prefers-reduced-motion: reduce) {
+    .pj, .pj-art { transition: none; }
+    .pj:hover .pj-art { transform: none; }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.querySelector<HTMLElement>('[data-filters]');
+    if (!bar || bar.dataset.bound) return;
+    bar.dataset.bound = '1';
+    bar.hidden = false;
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('.pj')];
+    const count = bar.querySelector('[data-count]')!;
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        const tag = button.dataset.filter!;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        let shown = 0;
+        cards.forEach((card) => {
+          const match = tag === 'all' || card.dataset.tags!.split(' ').includes(tag);
+          card.toggleAttribute('data-dim', !match);
+          if (match) shown++;
+        });
+        count.textContent = tag === 'all' ? '' : `${shown} of ${cards.length} match`;
+      }),
+    );
+  });
+</script>
