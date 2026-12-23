@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import SoundToggle from './SoundToggle.astro';
 
 interface Props {
   currentPath: string;
@@ -56,6 +57,7 @@ const navItems = [
         </svg>
         <span class="hidden xl:inline font-mono text-xs">Ctrl K</span>
       </button>
+      <SoundToggle />
       <button
         id="theme-toggle"
         type="button"

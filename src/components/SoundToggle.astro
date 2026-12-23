@@ -1,0 +1,28 @@
+---
+// Buttons for the optional soundtrack. The behaviour is in scripts/soundtrack.ts.
+const button =
+  'inline-flex items-center justify-center h-8 border border-line rounded-[2px] bg-surface text-muted hover:text-ink hover:border-rule cursor-pointer';
+---
+
+<button type="button" data-sound-toggle hidden aria-pressed="false" aria-label="Music" title="Turn on music" class:list={[button, 'sound-toggle']}>
+  <svg class="sound-off w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+    <path d="M3 12c2 0 2-4 4.5-4S10 17 12.5 17 15 7 17.5 7 19 12 21 12" />
+  </svg>
+  <canvas data-sound-line class="sound-line text-accent" width="96" height="40" aria-hidden="true"></canvas>
+</button>
+<button type="button" data-sound-next hidden aria-label="Next track" title="Next track" class:list={[button, 'w-8']}>
+  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l9 6-9 6zM16 6h2v12h-2z" /></svg>
+</button>
+
+<style>
+  .sound-toggle { width: 2rem; }
+  .sound-toggle[hidden] { display: none; }
+  .sound-toggle .sound-line { display: none; width: 3rem; height: 1.25rem; }
+  .sound-toggle[data-on='1'] { width: 3.5rem; }
+  .sound-toggle[data-on='1'] .sound-off { display: none; }
+  .sound-toggle[data-on='1'] .sound-line { display: block; }
+</style>
+
+<script>
+  import '../scripts/soundtrack';
+</script>
