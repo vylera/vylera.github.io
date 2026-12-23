@@ -220,3 +220,17 @@
   :root[data-cursor='lab'] :is(input:not([type='checkbox'], [type='radio'], [type='submit']), textarea) { cursor: text; }
   :root[data-cursor='lab'] :is(a[href], button:not(:disabled), summary, select:not(:disabled), [role='button'], [role='tab']) { cursor: var(--cursor-nib); }
 }
+
+/* Who made a project: the same label everywhere. */
+.credit {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  padding: 0.125rem 0.4rem;
+}

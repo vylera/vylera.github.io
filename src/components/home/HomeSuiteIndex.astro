@@ -5,14 +5,16 @@ const projects = [
     description:
       'Simulates a small company, runs an attack or false alarm through it, and writes correlated Windows, DNS, and firewall logs from a single executable.',
     status: 'Early development · CLI',
+    credit: 'Built with AI agents',
     pageHref: '/veyra',
     repoHref: 'https://github.com/vylera/Veyra',
   },
   {
     name: 'Vyko SDK',
     description:
-      'Modular .NET services and public client APIs consumed by Vyko projects, including standalone file integrity checking via Vyko.Integrity. I wrote most of its engine code by hand.',
+      'Modular .NET services and public client APIs consumed by Vyko projects, including standalone file integrity checking via Vyko.Integrity.',
     status: 'Development · Project reference / local package',
+    credit: 'Mostly hand-crafted',
     pageHref: '/vyko-sdk',
     repoHref: 'https://github.com/vylera/vyko-sdk',
   },
@@ -33,6 +35,7 @@ const projects = [
               </a>
             </h3>
             <p class="font-mono text-xs text-muted mt-1">{project.status}</p>
+            <p class="mt-2"><span class="credit">{project.credit}</span></p>
           </div>
           <p class="md:col-span-6 text-[1.02rem] text-ink/90 leading-relaxed">
             {project.description}
