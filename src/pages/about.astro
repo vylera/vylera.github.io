@@ -9,7 +9,7 @@ const path = [
     name: 'SentinelFIM',
     href: 'https://github.com/brianashman/sentinelfim',
     when: 'Finished first',
-    text: 'A cross-platform file integrity monitor in .NET. It was the first tool I finished.',
+    text: 'A cross-platform file integrity monitor in .NET. I wrote it by hand, and it was the first project I finished.',
     shows: 'Clean Architecture, security tooling, shipping a complete 1.0 scope.',
     flow: ['Files', 'Baseline', 'Compare', 'Report changes'],
   },
@@ -17,7 +17,7 @@ const path = [
     name: 'Vyko SDK',
     href: '/vyko-sdk',
     when: 'What I learned from it',
-    text: 'The lessons from SentinelFIM go into a modular .NET library for file integrity.',
+    text: 'The lessons from SentinelFIM go into a modular .NET library for file integrity, written by hand.',
     shows: 'Library design, dependency injection and service contracts.',
     flow: ['Baseline', 'Hash', 'Verify'],
   },
@@ -25,7 +25,7 @@ const path = [
     name: 'Vyko Lang',
     href: '/vyko-lang',
     when: 'Today',
-    text: 'An experimental language for IT and security automation, designed around built-in concurrency.',
+    text: 'An experimental language for IT and security automation, designed around built-in concurrency. I write it by hand.',
     shows: 'Language design, ANTLR4 grammars, syntax trees and C# tooling.',
     code: true,
   },
@@ -79,7 +79,7 @@ const type = { lg: 'text-4xl sm:text-5xl', md: 'text-2xl sm:text-3xl', sm: 'text
     <p class="label mb-3">The path</p>
     <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-4">One project led to the next.</h2>
     <p class="text-muted leading-relaxed max-w-2xl mb-12">
-      I build tools that solve problems I run into, with and without AI. I'm also learning C++ and systems programming.
+      I build tools that solve problems I run into. I wrote SentinelFIM, the Vyko SDK and the Vyko language by hand. For Veyra and VeyraLabs, I set the design and direction and built them with AI agents. I'm also learning C++ and systems programming.
     </p>
 
     <ol class="list-none p-0 m-0">
@@ -144,12 +144,9 @@ const type = { lg: 'text-4xl sm:text-5xl', md: 'text-2xl sm:text-3xl', sm: 'text
     <p class="font-serif text-2xl sm:text-4xl leading-snug text-ink max-w-3xl mb-8">
       I'm looking for work in security engineering, and I'm open to security operations, automation and software roles. LinkedIn is the best way to reach me.
     </p>
-    <div class="flex flex-wrap gap-3 mb-10">
+    <div class="flex flex-wrap gap-3">
       <a href={linkedin} target="_blank" rel="noopener noreferrer" class="btn-primary">LinkedIn <span aria-hidden="true">↗</span></a>
       <a href="https://github.com/vylera" target="_blank" rel="noopener noreferrer" class="btn-secondary">Vylera on GitHub ↗</a>
     </div>
-    <p class="text-sm text-muted leading-relaxed max-w-2xl">
-      How these are built: AI coding agents write implementation, tests and documentation under my direction. I set the goals, requirements and architecture, review the results and make the decisions.
-    </p>
   </section>
 </BaseLayout>
