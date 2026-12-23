@@ -8,5 +8,5 @@
   <text x="96" y="370" fill="#a7ac9f" font-family="system-ui, sans-serif" font-size="28">Local-first tools for Linux troubleshooting, security investigation,</text>
   <text x="96" y="410" fill="#a7ac9f" font-family="system-ui, sans-serif" font-size="28">and declarative automation.</text>
   <line x1="96" y1="485" x2="1104" y2="485" stroke="#353a32" stroke-width="1.5" />
-  <text x="96" y="532" fill="#86c2a2" font-family="ui-monospace, monospace" font-size="20">VeyraLabs  ·  Veyra  ·  Vyko SDK  ·  Vyko Lang</text>
+  <text x="96" y="532" fill="#86c2a2" font-family="ui-monospace, monospace" font-size="20">Veyra Labs  ·  Veyra  ·  Vyko SDK  ·  Vyko Lang</text>
 </svg>

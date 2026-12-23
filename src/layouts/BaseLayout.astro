@@ -122,5 +122,23 @@ const ogImageUrl = new URL(image, Astro.site).toString();
         applyLabCursor();
       });
     </script>
+    <script>
+      import Lenis from 'lenis';
+      import 'lenis/dist/lenis.css';
+
+      // Touch screens keep their own scrolling; with reduced motion there is no smoothing at all.
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let lenis: Lenis | undefined;
+      const setUp = () => {
+        lenis?.destroy();
+        lenis = motion.matches
+          ? undefined
+          : new Lenis({ autoRaf: true, anchors: true, allowNestedScroll: true, stopInertiaOnNavigate: true });
+      };
+      setUp();
+      motion.addEventListener('change', setUp);
+      // Astro replaces the page and sets the scroll position itself, so Lenis has to take it from there.
+      document.addEventListener('astro:after-swap', setUp);
+    </script>
   </body>
 </html>

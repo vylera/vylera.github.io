@@ -1,44 +1,99 @@
 ---
 interface Props {
   title: string;
+  /** File name in /media, without the extension. */
+  name?: string;
+  label?: string;
+  loop?: boolean;
 }
-const { title } = Astro.props;
+const {
+  title,
+  name = 'veyralabs-repair',
+  label = 'Recording of Veyra Labs: a failed inventory service is inspected and fixed in the terminal, then scored 100 out of 100.',
+  loop = true,
+} = Astro.props;
 ---
 
 <div class="window-frame" data-lab-video>
-  <div class="window-frame-bar">
-    <span>{title}</span>
-    <button type="button" class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Play</button>
+  <div class="window-frame-bar gap-3">
+    <span class="truncate">{title}</span>
+    <span class="flex gap-3 shrink-0">
+      <button type="button" data-play class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Play</button>
+      <button type="button" data-full class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Enlarge</button>
+    </span>
   </div>
   <video
     class="w-full h-auto block aspect-[16/10] bg-[#121411]"
     width="1440"
     height="900"
     muted
-    loop
+    loop={loop}
     playsinline
-    preload="metadata"
-    poster="/media/veyralabs-repair.webp"
-    aria-label="Recording of VeyraLabs: a failed inventory service is inspected and fixed in the terminal, then scored 100 out of 100."
+    preload="none"
+    data-poster={`/media/${name}.webp`}
+    aria-label={label}
   >
-    <source src="/media/veyralabs-repair.mp4" type="video/mp4" />
+    <source src={`/media/${name}.mp4`} type="video/mp4" />
   </video>
 </div>
 
 <script>
+  // Posters and clips load only as they come near the screen; a clip plays only while it can be seen.
+  let observers: IntersectionObserver[] = [];
+
+  document.addEventListener('astro:before-swap', () => {
+    observers.forEach((o) => o.disconnect());
+    observers = [];
+  });
+
   document.addEventListener('astro:page-load', () => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const near = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const video = e.target as HTMLVideoElement;
+          video.poster = video.dataset.poster!;
+          near.unobserve(video);
+        }),
+      { rootMargin: '600px' },
+    );
+    const seen = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const video = e.target as HTMLVideoElement;
+          if (!e.isIntersecting) video.pause();
+          else if (!still && !video.dataset.stopped && !video.ended) video.play().catch(() => {});
+        }),
+      { threshold: 0.35 },
+    );
+    observers = [near, seen];
+
     document.querySelectorAll<HTMLElement>('[data-lab-video]').forEach((frame) => {
       const video = frame.querySelector('video')!;
-      const button = frame.querySelector('button')!;
+      const play = frame.querySelector<HTMLButtonElement>('[data-play]')!;
+      video.muted = true;
+      near.observe(video);
+      seen.observe(video);
       if (frame.dataset.bound) return;
       frame.dataset.bound = '1';
-      const label = () => (button.textContent = video.paused ? 'Play' : 'Pause');
+      const label = () => (play.textContent = video.paused ? 'Play' : 'Pause');
       video.addEventListener('play', label);
       video.addEventListener('pause', label);
-      video.muted = true;
-      button.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
-      if (!still) video.play().catch(label);
+      play.addEventListener('click', () => {
+        if (video.paused) {
+          delete video.dataset.stopped;
+          video.play();
+        } else {
+          video.dataset.stopped = '1';
+          video.pause();
+        }
+      });
+      frame.querySelector('[data-full]')!.addEventListener('click', () => {
+        // iPhones only offer full screen on the video element itself.
+        if (video.requestFullscreen) video.requestFullscreen();
+        else (video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.();
+      });
     });
   });
 </script>

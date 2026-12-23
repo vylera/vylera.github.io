@@ -2,20 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LabsHero from '../components/labs/LabsHero.astro';
 import LabsScrollStory from '../components/labs/LabsScrollStory.astro';
-import LabsSocSection from '../components/labs/LabsSocSection.astro';
-import LabsFeatures from '../components/labs/LabsFeatures.astro';
+import LabsAi from '../components/labs/LabsAi.astro';
+import LabsCapabilities from '../components/labs/LabsCapabilities.astro';
 import LabsRequirements from '../components/labs/LabsRequirements.astro';
 import HowItsBuilt from '../components/HowItsBuilt.astro';
 ---
 
 <BaseLayout
-  title="VeyraLabs — Vylera"
+  title="Veyra Labs — Vylera"
   description="Practice Linux troubleshooting and security investigation on your own computer. Simulated Ubuntu server, optional VMware VMs, and local AI."
 >
   <LabsHero />
+  <LabsAi />
+  <LabsCapabilities />
   <LabsScrollStory />
-  <LabsSocSection />
-  <LabsFeatures />
   <HowItsBuilt
     hardest="Checking that a student truly fixed a server — including catching side effects like overly permissive file modes — without relying on an AI model to grade the answer."
     approach="Every exercise runs deterministic state checks against the simulated Ubuntu server or a registered disposable VMware VM (in isolated systemd-nspawn containers when available)."

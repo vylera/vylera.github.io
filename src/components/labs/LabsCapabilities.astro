@@ -1,0 +1,80 @@
+---
+import LabVideo from '../LabVideo.astro';
+
+const counts = [
+  ['18', 'broken-server tickets'],
+  ['3', 'build projects'],
+  ['8', 'security investigations'],
+  ['237', 'review questions'],
+  ['9', 'lessons with models'],
+];
+---
+
+<section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
+  <p class="label text-accent mb-3">Everything in the box</p>
+  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">A whole practice lab, not a quiz app.</h2>
+
+  <ul class="grid grid-cols-2 md:grid-cols-5 gap-px bg-line border border-line list-none p-0 mb-20">
+    {counts.map(([n, what]) => (
+      <li class="bg-surface p-5 last:col-span-2 md:last:col-span-1">
+        <span class="block font-serif text-5xl text-accent leading-none mb-2">{n}</span>
+        <span class="text-sm text-muted">{what}</span>
+      </li>
+    ))}
+  </ul>
+
+  <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-24 reveal">
+    <div class="lg:col-span-4">
+      <p class="label mb-2">Problems</p>
+      <h3 class="font-serif text-3xl text-ink mb-4">Tickets like the ones at work.</h3>
+      <p class="text-muted leading-relaxed">Filter by difficulty, time or command, or describe what you want. A service is down, a team cannot share files, last night's backup is missing: find the cause, fix it, explain it.</p>
+    </div>
+    <div class="lg:col-span-8 min-w-0">
+      <LabVideo title="Veyra Labs — Problems" name="cap-problems" label="Recording of browsing and filtering tickets in Veyra Labs." />
+    </div>
+  </article>
+
+  <article class="mb-24 reveal">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-end mb-6">
+      <h3 class="md:col-span-6 font-serif text-3xl sm:text-5xl leading-[1.1] text-ink"><span class="label block mb-2">SOC</span>Work a real alert queue.</h3>
+      <p class="md:col-span-6 text-muted leading-relaxed">Alerts from several invented companies land in one queue, among thousands of Windows and network log records simulated by Veyra. Search the logs, build a timeline, close the false alarms and escalate what is real.</p>
+    </div>
+    <LabVideo title="Veyra Labs — Alert queue shift" name="cap-soc" label="Recording of a Veyra Labs SOC shift: opening alerts, reading records and adding one to the timeline." />
+  </article>
+
+  <article class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-24 reveal">
+    <div class="lg:col-span-7 lg:order-first order-last min-w-0">
+      <LabVideo title="Veyra Labs — Projects" name="cap-projects" label="Recording of the Veyra Labs project list and a project brief." />
+    </div>
+    <div class="lg:col-span-5">
+      <p class="label mb-2">Projects</p>
+      <h3 class="font-serif text-3xl text-ink mb-4">Build it from nothing.</h3>
+      <p class="text-muted leading-relaxed">Set up a shared folder for a new team or automate a nightly backup. There are no steps to follow, only requirements, and the server is checked against each one. Your model can write new projects too.</p>
+    </div>
+  </article>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
+    <article class="reveal">
+      <p class="label mb-2">Questions</p>
+      <h3 class="font-serif text-2xl sm:text-3xl text-ink mb-3">Remember what you learned.</h3>
+      <p class="text-muted leading-relaxed mb-5 md:min-h-[5rem]">Short questions come back when you are about to forget them. The ones you miss return sooner.</p>
+      <LabVideo title="Veyra Labs — Questions" name="cap-questions" label="Recording of answering a review question in Veyra Labs." />
+    </article>
+    <article class="reveal">
+      <p class="label mb-2">Learn</p>
+      <h3 class="font-serif text-2xl sm:text-3xl text-ink mb-3">Lessons you can poke at.</h3>
+      <p class="text-muted leading-relaxed mb-5 md:min-h-[5rem]">Change who is asking or what a file allows and watch which rule decides. No model needed.</p>
+      <LabVideo title="Veyra Labs — Learn" name="cap-learn" label="Recording of an interactive file permissions lesson in Veyra Labs." />
+    </article>
+  </div>
+
+  <div class="border-t-4 border-accent bg-surface border-x border-b border-x-line border-b-line p-6 sm:p-10 reveal">
+    <p class="label mb-2">Real machines</p>
+    <h3 class="font-serif text-3xl sm:text-4xl text-ink mb-8 max-w-2xl">Start simulated. Move to real VMs when you want.</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-muted leading-relaxed">
+      <p><strong class="block text-ink mb-1">No setup to start</strong>A simulated Ubuntu server is built in, so the first ticket needs no VM and no account.</p>
+      <p><strong class="block text-ink mb-1">Disposable VMware VMs</strong>Break and repair a real Ubuntu Server over SSH, with problems kept apart in their own containers.</p>
+      <p><strong class="block text-ink mb-1">VMs made for you</strong>Describe a task and the app can set up a small VM for it, within your memory and disk limits.</p>
+    </div>
+  </div>
+</section>

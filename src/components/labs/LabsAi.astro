@@ -1,0 +1,204 @@
+---
+import LabVideo from '../LabVideo.astro';
+
+const prompts = [
+  {
+    name: 'ai-hint',
+    ask: "I'm stuck. Where should I look first?",
+    tag: 'Lab partner',
+    takeaway: 'It reads your ticket and terminal, then points you to the clue without handing you the answer.',
+  },
+  {
+    name: 'ai-review',
+    ask: 'I solved it. Why was mode 640 better than 644?',
+    tag: 'After a solve',
+    takeaway: 'It explains the difference, then asks you what is at risk so the lesson sticks.',
+  },
+  {
+    name: 'ai-alert',
+    ask: 'Explain this kind of alert.',
+    tag: 'SOC',
+    takeaway: 'What the rule looks for, the harmless reading, the attack reading, and how to tell them apart.',
+  },
+  {
+    name: 'ai-create',
+    ask: 'A nightly backup that silently stopped running.',
+    tag: 'Create',
+    takeaway: 'It drafts a new exercise, and the app tests that it breaks and can be fixed before you add it.',
+  },
+  {
+    name: 'ai-plan',
+    ask: 'A short, gentle one before work.',
+    tag: 'Plan a shift',
+    takeaway: 'Plain words become SOC shift settings you can see and change.',
+  },
+  {
+    name: 'ai-teach',
+    ask: 'Teach me how sudo decides what I may run.',
+    tag: 'Teach me',
+    takeaway: 'One idea at a time, checking that you follow before it goes on.',
+  },
+];
+---
+
+<section id="ai" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line" data-ai>
+  <div class="max-w-3xl mb-10">
+    <p class="label text-accent mb-3">The AI lab partner</p>
+    <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink mb-5">Pick a prompt. Watch it answer.</h2>
+    <p class="font-serif text-lg text-muted leading-relaxed">
+      The model runs on your own PC through LM Studio. It helps you think, but answer keys and scores never come from it. These are real recordings of the app with Gemma 4 12B; long waits are sped up and marked.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-4 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-1" role="tablist" aria-label="Prompts">
+      {prompts.map((p, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${p.name}`}
+          aria-controls={`panel-${p.name}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          class="ai-tab relative shrink-0 w-64 lg:w-auto text-left border border-line rounded-[3px] bg-surface px-4 py-3 cursor-pointer overflow-hidden"
+        >
+          <span class="label block mb-1">{p.tag}</span>
+          <span class="font-serif text-[1.02rem] leading-snug text-ink block">“{p.ask}”</span>
+          <span class="ai-progress" aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+
+    <div class="lg:col-span-8 min-w-0">
+      {prompts.map((p, i) => (
+        <div class="ai-panel" role="tabpanel" id={`panel-${p.name}`} aria-labelledby={`tab-${p.name}`} hidden={i !== 0}>
+          <p class="ai-ask font-mono text-sm sm:text-base text-ink mb-3 min-h-[3rem]">
+            <span class="text-accent" aria-hidden="true">&gt; </span><span data-type={p.ask}>{p.ask}</span>
+          </p>
+          <div class="ai-clip">
+            <LabVideo title={`Veyra Labs — ${p.tag}`} name={p.name} loop={false} label={`Recording of the Veyra Labs AI answering: ${p.ask}`} />
+          </div>
+          <p class="margin-note mt-4 text-[0.98rem] text-ink">{p.takeaway}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ai-tab { transition: border-color 200ms ease, transform 200ms ease; }
+  .ai-tab:hover { border-color: var(--rule); }
+  .ai-tab[aria-selected='true'] { border-color: var(--accent); transform: translateX(0); }
+  .ai-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(var(--done, 0));
+  }
+  .ai-panel:not([hidden]) .ai-clip { animation: ai-open 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .ai-panel:not([hidden]) .margin-note { animation: ai-rise 500ms 500ms ease-out both; }
+  @keyframes ai-open {
+    from { opacity: 0; transform: perspective(1200px) rotateX(10deg) translateY(28px) scale(0.95); clip-path: inset(0 0 100% 0); }
+    to { opacity: 1; transform: none; clip-path: inset(-10%); }
+  }
+  @keyframes ai-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-panel .ai-clip, .ai-panel .margin-note { animation: none !important; }
+  }
+</style>
+
+<script>
+  let timer = 0;
+  let frame = 0;
+
+  document.addEventListener('astro:before-swap', () => {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-ai]');
+    if (!root) return;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.ai-tab')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.ai-panel')];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    // The tour moves on by itself until the visitor picks a prompt.
+    let touring = !still;
+
+    const video = (i: number) => panels[i].querySelector('video')!;
+
+    const typePrompt = (i: number) => {
+      clearTimeout(timer);
+      const target = panels[i].querySelector<HTMLElement>('[data-type]')!;
+      const text = target.dataset.type!;
+      if (still) return;
+      let n = 0;
+      const step = () => {
+        target.textContent = text.slice(0, ++n);
+        if (n < text.length) timer = window.setTimeout(step, 24);
+      };
+      step();
+    };
+
+    const show = (i: number) => {
+      video(current).pause();
+      current = i;
+      tabs.forEach((t, n) => {
+        t.setAttribute('aria-selected', String(n === i));
+        t.tabIndex = n === i ? 0 : -1;
+        t.style.setProperty('--done', '0');
+      });
+      panels.forEach((p, n) => (p.hidden = n !== i));
+      const v = video(i);
+      v.poster = v.dataset.poster!;
+      delete v.dataset.stopped;
+      if (!still) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      }
+      typePrompt(i);
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.tabIndex = i === 0 ? 0 : -1;
+      tab.addEventListener('click', () => {
+        touring = false;
+        show(i);
+      });
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        touring = false;
+        const next = (i + step + tabs.length) % tabs.length;
+        tabs[next].focus();
+        show(next);
+      });
+    });
+
+    panels.forEach((_, i) => {
+      video(i).addEventListener('ended', () => {
+        // Hold the finished answer long enough to read it.
+        window.setTimeout(() => {
+          if (i !== current || !document.contains(root)) return;
+          if (touring) show((i + 1) % panels.length);
+          else if (!video(i).dataset.stopped) video(i).play().catch(() => {});
+        }, 3500);
+      });
+    });
+
+    const progress = () => {
+      const v = video(current);
+      if (v.duration > 0) tabs[current].style.setProperty('--done', String(v.currentTime / v.duration));
+      frame = requestAnimationFrame(progress);
+    };
+    progress();
+  });
+</script>

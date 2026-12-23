@@ -59,7 +59,6 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

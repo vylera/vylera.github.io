@@ -149,18 +149,29 @@ var integrity = provider.GetRequiredService&lt;IVyko&gt;().Integrity;</code></pr
     approach="Split domain contracts, public API, and implementation per module (Vyko.Integrity), with an optional DI facade (Vyko.Api) via AddVyko()."
     tech="C#, .NET, Microsoft.Extensions.DependencyInjection."
   />
-  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-12 border-t border-line">
-    <div class="margin-note max-w-3xl">
-      <p class="label mb-1.5">Consumers</p>
-      <p class="text-[0.98rem] text-ink/90 leading-relaxed">
-        The README lists <code>Vyko.FIM</code>, <code>Vyko.API</code>, <code>Vyko.CLI</code>, and future Vyko components as consumers of Vyko.SDK.
-      </p>
+  <section class="max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line">
+    <p class="label text-accent mb-3">The Vyko family</p>
+    <h2 class="font-serif text-3xl text-ink mb-8">What exists, and what comes next.</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="border border-line border-t-4 border-t-accent rounded-[3px] bg-surface p-6">
+        <p class="label mb-4">Exists today</p>
+        <p class="font-serif text-xl text-ink mb-1">File integrity module</p>
+        <p class="text-muted leading-relaxed mb-5">Part of this SDK: baselines, one-time scans and continuous monitoring.</p>
+        <p class="font-serif text-xl text-ink mb-1"><a href="/vyko-lang" class="text-ink hover:text-accent no-underline">Vyko Lang →</a></p>
+        <p class="text-muted leading-relaxed">An experimental language for IT and security automation.</p>
+      </div>
+      <div class="border border-dashed border-rule rounded-[3px] p-6">
+        <p class="label text-warn mb-4">Planned</p>
+        <p class="font-serif text-xl text-ink mb-1">Vyko FIM</p>
+        <p class="text-muted leading-relaxed mb-5">The successor to <a href="https://github.com/brianashman/sentinelfim" class="text-accent underline underline-offset-2">SentinelFIM</a>: encrypted baselines, HMAC-based integrity verification and a graphical interface.</p>
+        <p class="text-muted leading-relaxed">More tools are planned.</p>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var btn = document.getElementById('sdk-toggle');
     var box = document.getElementById('sdk-current-box');
     var hash = document.getElementById('sdk-current-hash');
@@ -186,5 +197,5 @@ var integrity = provider.GetRequiredService&lt;IVyko&gt;().Integrity;</code></pr
         btn.textContent = 'Simulate file change';
       }
     });
-  })();
+  });
 </script>
