@@ -1,0 +1,95 @@
+---
+// Records copied from one Veyra run: veyra generate --preset password-spray --seed 42, built from its main branch.
+const records = [
+  { time: '03-05 14:12:01', source: 'Zeek DNS', text: '10.20.10.110 looks up time.windows.com', bad: false, why: 'A workstation keeping its clock right.' },
+  { time: '03-05 14:16:26', source: 'Windows Security 4688', text: 'RID-WS-0001 starts OUTLOOK.EXE', bad: false, why: 'Somebody opening their mail.' },
+  { time: '03-05 14:20:27', source: 'Zeek DNS', text: '10.20.10.110 looks up freightwatch.example', bad: false, why: 'Ordinary web browsing.' },
+  { time: '03-06 07:09:21', source: 'pfSense firewall', text: 'block 192.0.2.153 → 203.0.113.167, port 5900', bad: false, why: 'Internet background noise, and the firewall stopped it.' },
+  { time: '03-06 07:09:42', source: 'pfSense firewall', text: 'pass 198.51.100.14 → 10.20.1.15, port 3389', bad: true, why: 'The attacker’s address is let through to remote desktop.' },
+  { time: '03-06 07:09:47', source: 'Windows Security 4624', text: 'yuki.banerjee signs in from 198.51.100.14, logon type 10', bad: true, why: 'A remote desktop sign-in with a guessed password.' },
+  { time: '03-06 07:09:47', source: 'Terminal Services 21', text: 'yuki.banerjee, session 7 opens from 198.51.100.14', bad: true, why: 'The same sign-in, seen by a second witness.' },
+  { time: '03-06 07:10:33', source: 'Sysmon 1', text: 'yuki.banerjee runs whoami /all', bad: true, why: 'The intruder checking what this account can do.' },
+  { time: '03-06 07:11:01', source: 'Sysmon 1', text: 'yuki.banerjee runs net user /domain', bad: true, why: 'Listing every account in the company.' },
+  { time: '03-06 07:11:22', source: 'Zeek DNS', text: '10.20.10.104 looks up ctldl.windowsupdate.com', bad: false, why: 'Windows checking its certificate list.' },
+];
+---
+
+<section id="spot" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 border-t border-line" data-spot>
+  <div class="max-w-2xl mb-7">
+    <p class="label text-accent mb-3">Spot the attack</p>
+    <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-3">Ten records. Which ones are the intruder?</h2>
+    <p class="text-muted leading-relaxed">Real records from one Veyra run. An office worker’s account has been broken into. Mark what you think is part of it.</p>
+  </div>
+
+  <ul class="list-none p-0 m-0 border border-line rounded-[3px] bg-surface divide-y divide-line max-w-4xl">
+    {records.map((r) => (
+      <li data-bad={String(r.bad)}>
+        <button type="button" data-record aria-pressed="false" class="sp-row w-full text-left grid grid-cols-[1.25rem_1fr] md:grid-cols-[1.25rem_7.5rem_11rem_1fr] gap-x-3 gap-y-0.5 px-4 py-2.5 font-mono text-xs cursor-pointer">
+          <span class="sp-mark row-span-3 md:row-span-1 mt-0.5" aria-hidden="true"></span>
+          <span class="text-muted">{r.time}</span>
+          <span class="text-muted">{r.source}</span>
+          <span class="text-ink break-words">{r.text}</span>
+        </button>
+        <p class="sp-why m-0 px-4 pb-2.5 pl-12 text-sm" hidden><strong></strong> {r.why}</p>
+      </li>
+    ))}
+  </ul>
+
+  <div class="flex flex-wrap items-center gap-3 mt-4">
+    <button type="button" data-answer class="btn-primary cursor-pointer">Show the answer</button>
+    <button type="button" data-again class="btn-secondary cursor-pointer">Start over</button>
+    <p class="m-0 font-serif text-lg text-ink" data-score aria-live="polite"></p>
+  </div>
+  <noscript><p class="margin-note mt-4">The exercise needs JavaScript.</p></noscript>
+</section>
+
+<style>
+  .sp-row:hover { background: var(--sunk); }
+  .sp-mark { width: 0.95rem; height: 0.95rem; border: 1.5px solid var(--rule); border-radius: 2px; }
+  .sp-row[aria-pressed='true'] .sp-mark { background: var(--warn); border-color: var(--warn); }
+  li[data-result='caught'], li[data-result='missed'] { box-shadow: inset 3px 0 var(--accent); }
+  li[data-result='wrong'] { box-shadow: inset 3px 0 var(--warn); }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-spot]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const items = [...root.querySelectorAll<HTMLElement>('li')];
+    const score = root.querySelector('[data-score]')!;
+    const button = (li: HTMLElement) => li.querySelector('button')!;
+
+    items.forEach((li) =>
+      button(li).addEventListener('click', () => {
+        button(li).setAttribute('aria-pressed', String(button(li).getAttribute('aria-pressed') !== 'true'));
+      }),
+    );
+    root.querySelector('[data-answer]')!.addEventListener('click', () => {
+      let caught = 0;
+      let wrong = 0;
+      let total = 0;
+      for (const li of items) {
+        const bad = li.dataset.bad === 'true';
+        const marked = button(li).getAttribute('aria-pressed') === 'true';
+        if (bad) total++;
+        if (bad && marked) caught++;
+        if (!bad && marked) wrong++;
+        const result = bad ? (marked ? 'caught' : 'missed') : marked ? 'wrong' : 'fine';
+        li.dataset.result = result;
+        const why = li.querySelector<HTMLElement>('.sp-why')!;
+        why.hidden = false;
+        why.querySelector('strong')!.textContent = { caught: 'Caught.', missed: 'Missed.', wrong: 'False alarm.', fine: 'Ordinary.' }[result];
+      }
+      score.textContent = `You caught ${caught} of ${total}${wrong ? `, with ${wrong} false alarm${wrong > 1 ? 's' : ''}` : ''}.`;
+    });
+    root.querySelector('[data-again]')!.addEventListener('click', () => {
+      for (const li of items) {
+        delete li.dataset.result;
+        button(li).setAttribute('aria-pressed', 'false');
+        li.querySelector<HTMLElement>('.sp-why')!.hidden = true;
+      }
+      score.textContent = '';
+    });
+  });
+</script>

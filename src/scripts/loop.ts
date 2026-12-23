@@ -40,9 +40,17 @@ export function loopWhileVisible(root: HTMLElement, tick: () => number) {
     run();
   };
   document.addEventListener('visibilitychange', run);
+  const controls = {
+    pause() {
+      paused = true;
+      button.textContent = 'Play';
+      run();
+    },
+  };
   stops.push(() => {
     clearTimeout(timer);
     seen.disconnect();
     document.removeEventListener('visibilitychange', run);
   });
+  return controls;
 }

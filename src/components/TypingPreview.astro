@@ -156,7 +156,7 @@ const body = (s: Snippet) => `<span class="tp-code">${paint(s.code)}</span>`;
       };
 
       next();
-      loopWhileVisible(root, () => {
+      const loop = loopWhileVisible(root, () => {
         if (erasing) {
           if (shown > 0) {
             write(Math.max(0, shown - 3));
@@ -175,6 +175,8 @@ const body = (s: Snippet) => `<span class="tp-code">${paint(s.code)}</span>`;
         }
         return text[shown - 1] === ' ' && text[shown - 2] === ' ' ? 170 : 22 + Math.random() * 45;
       });
+      // Stop typing once the visitor starts exploring the language themselves.
+      document.addEventListener('vyko:takeover', loop.pause, { once: true });
     });
   });
 </script>

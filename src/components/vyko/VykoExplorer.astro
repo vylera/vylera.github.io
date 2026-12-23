@@ -1,0 +1,130 @@
+---
+import { code, defaults } from '../../data/concurrent';
+
+const select = 'rounded-[2px] border border-line bg-surface text-ink font-mono text-base sm:text-xs px-2 py-1.5';
+---
+
+<div id="explore" class="window-frame scroll-mt-20" data-explore>
+  <div class="window-frame-bar gap-3">
+    <span class="truncate font-semibold text-ink">Explore the language</span>
+    <span class="text-[0.68rem] uppercase tracking-wider text-warn border border-warn/40 px-1.5 py-0.5 rounded-[2px] shrink-0">Concept</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-6 min-w-0 bg-[#121411] text-[#e8e6dd] p-5 sm:p-6">
+      <pre class="font-mono text-[0.74rem] sm:text-[0.82rem] leading-[1.9] whitespace-pre-wrap m-0"><code data-code set:html={code(defaults)} /></pre>
+      <p class="mt-4 pt-3 border-t border-[#353a32] text-sm text-[#e8e6dd] min-h-[3rem] mb-0" data-why-text aria-live="polite">
+        Point at or tap any part of the code to see what it does.
+      </p>
+    </div>
+
+    <div class="lg:col-span-6 min-w-0 bg-surface p-5 sm:p-6 space-y-5">
+      <fieldset class="flex flex-wrap gap-x-4 gap-y-2 border-0 p-0 m-0 font-mono text-xs">
+        <legend class="label mb-2">Tasks</legend>
+        {[['integrity', 'integrity check'], ['diagnose', 'diagnose'], ['portscan', 'port scan']].map(([id, label]) => (
+          <label class="flex items-center gap-1.5 cursor-pointer text-ink"><input type="checkbox" data-task={id} checked class="accent-[var(--accent)] w-4 h-4" /> {label}</label>
+        ))}
+      </fieldset>
+      <div class="flex flex-wrap gap-4">
+        <label class="flex flex-col gap-1 text-xs text-muted">Host
+          <select data-set="host" class={select}><option>db.internal</option><option>web-01</option><option>10.0.0.5</option></select></label>
+        <label class="flex flex-col gap-1 text-xs text-muted">Ports
+          <select data-set="ports" class={select}><option>1..100</option><option selected>1..1024</option><option>1..65535</option></select></label>
+        <label class="flex flex-col gap-1 text-xs text-muted">Timeout
+          <select data-set="timeout" class={select}><option>1s</option><option>2s</option><option selected>5s</option></select></label>
+      </div>
+
+      <div class="space-y-3 min-h-[8rem]" data-lanes></div>
+      <p class="text-sm text-ink mb-0 min-h-[2.5rem]" data-total aria-live="polite"></p>
+      <button type="button" data-go class="btn-secondary cursor-pointer text-sm py-1.5 px-3">Run again</button>
+      <p class="text-xs text-muted mb-0">Illustrated timings. The language does not run these commands yet.</p>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .vx-part { font: inherit; padding: 0; background: none; border: 0; cursor: help; border-bottom: 1px dotted transparent; }
+  .vx-part:hover, .vx-part:focus-visible, .vx-part[data-on] { border-bottom-color: currentColor; background: #ffffff14; }
+  .vx-bar { transform-origin: left; animation: vx-fill var(--time) linear both; }
+  @keyframes vx-fill { from { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { .vx-bar { animation: none; } }
+</style>
+
+<script>
+  import { code, lanes, defaults, type Settings } from '../../data/concurrent';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-explore]');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const settings: Settings = structuredClone(defaults);
+
+    const takeOver = () => document.dispatchEvent(new Event('vyko:takeover'));
+
+    const explain = (e: Event) => {
+      const part = (e.target as HTMLElement).closest<HTMLElement>('.vx-part');
+      if (!part) return;
+      root.querySelector('.vx-part[data-on]')?.removeAttribute('data-on');
+      part.setAttribute('data-on', '');
+      $('[data-why-text]').textContent = part.dataset.why!;
+      takeOver();
+    };
+    ['pointerover', 'focusin', 'click'].forEach((type) => $('[data-code]').addEventListener(type, explain));
+
+    const play = () => {
+      const list = lanes(settings);
+      const box = $('[data-lanes]');
+      box.textContent = '';
+      for (const lane of list) {
+        const row = document.createElement('div');
+        row.innerHTML = `<div class="flex justify-between gap-3 font-mono text-xs mb-1"><span class="text-ink"></span><span></span></div>
+          <div class="h-2 bg-sunk rounded-[1px] overflow-hidden"><div class="vx-bar h-full ${lane.timedOut ? 'bg-warn' : 'bg-accent'}"></div></div>`;
+        const [label, state] = row.querySelectorAll('span');
+        label.textContent = lane.label;
+        state.textContent = lane.timedOut ? `timed out at ${settings.timeout}` : `done · ${lane.seconds}s`;
+        state.className = lane.timedOut ? 'text-warn' : 'text-muted';
+        row.querySelector<HTMLElement>('.vx-bar')!.style.setProperty('--time', `${lane.seconds}s`);
+        box.append(row);
+      }
+      const together = Math.max(0, ...list.map((l) => l.seconds));
+      const inTurn = list.reduce((a, l) => a + l.seconds, 0);
+      $('[data-total]').textContent = list.length
+        ? `All together: ${together.toFixed(1)}s. One after another would take ${inTurn.toFixed(1)}s.`
+        : 'Turn a task on to run it.';
+    };
+    const update = () => {
+      $('[data-code]').innerHTML = code(settings);
+      play();
+      takeOver();
+    };
+
+    root.querySelectorAll<HTMLInputElement>('[data-task]').forEach((box) =>
+      box.addEventListener('change', () => {
+        settings.tasks[box.dataset.task as keyof Settings['tasks']] = box.checked;
+        update();
+      }),
+    );
+    root.querySelectorAll<HTMLSelectElement>('[data-set]').forEach((list) =>
+      list.addEventListener('change', () => {
+        settings[list.dataset.set as 'host' | 'ports' | 'timeout'] = list.value;
+        update();
+      }),
+    );
+    $('[data-go]').addEventListener('click', () => {
+      play();
+      takeOver();
+    });
+
+    // Run once when it first comes into view.
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        play();
+        seen.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    seen.observe(root);
+  });
+</script>

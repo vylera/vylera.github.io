@@ -1,0 +1,100 @@
+---
+const groups = [
+  ['Try it', [
+    ['Fix a broken server', '/veyra-labs#fix'],
+    ['Watch the AI answer', '/veyra-labs#ai'],
+    ['Explore Vyko Lang', '/vyko-lang#explore'],
+    ['Change a file and watch its hash', '/vyko-sdk#change'],
+    ['Spot the attack', '/veyra#spot'],
+  ]],
+  ['Pages', [
+    ['Home', '/'], ['Projects', '/projects'], ['Veyra Labs', '/veyra-labs'], ['Vyko Lang', '/vyko-lang'],
+    ['Veyra', '/veyra'], ['Vyko SDK', '/vyko-sdk'], ['SentinelFIM', '/sentinelfim'], ['About Brian', '/about'],
+  ]],
+  ['Elsewhere', [
+    ['GitHub', 'https://github.com/vylera'],
+    ['LinkedIn', 'https://www.linkedin.com/in/brian-ashman-jr/'],
+  ]],
+] as const;
+---
+
+<dialog data-menu aria-label="Search pages and demos" class="quick-menu w-[min(34rem,calc(100vw-2rem))] p-0 border border-rule rounded-[3px] bg-surface text-ink">
+  <input type="text" data-menu-input placeholder="Go to a page or a demo" aria-label="Search" spellcheck="false" autocomplete="off"
+    class="w-full bg-transparent border-0 border-b border-line px-4 py-3 text-base text-ink focus:outline-none" />
+  <div data-menu-list data-lenis-prevent class="max-h-[50vh] overflow-y-auto py-2">
+    {groups.map(([title, items]) => (
+      <div data-group>
+        <p class="label px-4 pt-2 pb-1 m-0">{title}</p>
+        {items.map(([label, href]) => (
+          <a href={href} class="quick-item block px-4 py-2 text-sm text-ink no-underline border-l-2 border-transparent"
+            {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>
+        ))}
+      </div>
+    ))}
+    <p class="px-4 py-2 m-0 text-sm text-muted" data-menu-none hidden>Nothing matches.</p>
+  </div>
+</dialog>
+
+<style is:global>
+  .quick-menu { margin: 12vh auto auto; }
+  .quick-menu::backdrop { background: rgb(0 0 0 / 0.55); }
+  .quick-item:hover, .quick-item[data-current] { background: var(--sunk); border-left-color: var(--accent); }
+</style>
+
+<script>
+  // Listeners sit on the document, so they keep working when a page change replaces the dialog.
+  const dialog = () => document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  const shown = () => [...dialog().querySelectorAll<HTMLAnchorElement>('.quick-item')].filter((a) => !a.hidden);
+  let current = 0;
+
+  const mark = (i: number) => {
+    const items = shown();
+    current = items.length ? (i + items.length) % items.length : 0;
+    dialog().querySelectorAll('.quick-item').forEach((a) => a.removeAttribute('data-current'));
+    items[current]?.setAttribute('data-current', '');
+    items[current]?.scrollIntoView({ block: 'nearest' });
+  };
+  const filter = (query: string) => {
+    const words = query.toLowerCase().split(/\s+/);
+    dialog().querySelectorAll<HTMLAnchorElement>('.quick-item').forEach((a) => {
+      a.hidden = !words.every((w) => a.textContent!.toLowerCase().includes(w));
+    });
+    dialog().querySelectorAll<HTMLElement>('[data-group]').forEach((g) => (g.hidden = !g.querySelector('.quick-item:not([hidden])')));
+    dialog().querySelector<HTMLElement>('[data-menu-none]')!.hidden = shown().length > 0;
+    mark(0);
+  };
+  const open = () => {
+    const d = dialog();
+    if (d.open) return d.close();
+    d.showModal();
+    const input = d.querySelector<HTMLInputElement>('[data-menu-input]')!;
+    input.value = '';
+    filter('');
+    input.focus();
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      open();
+    } else if (dialog()?.open && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === 'Enter') shown()[current]?.click();
+      else mark(current + (e.key === 'ArrowDown' ? 1 : -1));
+    }
+  });
+  document.addEventListener('input', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.matches?.('[data-menu-input]')) filter(input.value);
+  });
+  document.addEventListener(
+    'click',
+    (e) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('[data-menu-open]')) open();
+      // A click on the dimmed page behind, or on a choice, closes the menu.
+      else if (target.matches('[data-menu]') || target.closest('[data-menu] a')) dialog().close();
+    },
+    true,
+  );
+</script>
