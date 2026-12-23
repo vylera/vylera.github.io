@@ -1,0 +1,263 @@
+---
+---
+
+<canvas
+  id="lab-chart-canvas"
+  aria-hidden="true"
+  transition:persist
+  class="fixed inset-x-0 top-0 w-full h-screen md:h-full pointer-events-none z-0 block"
+></canvas>
+
+<script is:inline>
+  (function () {
+    // ── Adjustable settings ──────────────────────────────────────────────
+    var CONFIG = {
+      gridMinorPx: 32,          // thin grid spacing (px)
+      gridMajorPx: 160,         // stronger grid spacing (px)
+      gridMinorOpacity: 0.04,   // theme ink opacity for minor lines
+      gridMajorOpacity: 0.06,   // theme ink opacity for major lines
+      signalWidthPx: 1.5,       // stroke width of signal trace(s)
+      signalOpacity: 0.15,      // pine accent opacity for signal trace(s)
+      speedPxPerSec: 12,        // chart scroll speed, right → left
+      spikeMinMs: 8000,         // minimum ms between event spikes
+      spikeMaxMs: 15000,        // maximum ms between event spikes
+      maxFps: 30,               // render cap
+      tickFadeMs: 2600,         // how long event tick marks stay visible
+    };
+    // ─────────────────────────────────────────────────────────────────────
+
+    var canvas = document.getElementById('lab-chart-canvas');
+    if (!canvas || canvas.dataset.chartInit) return;
+    canvas.dataset.chartInit = '1';
+
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var width = 0;
+    var height = 0;
+    var dpr = 1;
+    var offsetX = 0;
+    var lastFrame = 0;
+    var running = !document.hidden && !reduced;
+    var rafId = null;
+    var pageMode = getMode();
+
+    var spikes = []; // { x: number, amp: number, birth: number, lane: number }
+    var nextSpikeAt = performance.now() + rand(CONFIG.spikeMinMs, CONFIG.spikeMaxMs);
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function getMode() {
+      var p = location.pathname;
+      if (p.indexOf('/veyra-labs') === 0) return 'labs';
+      if (p.indexOf('/vyko-lang') === 0) return 'lang';
+      if (p.indexOf('/vyko-sdk') === 0) return 'sdk';
+      if (p === '/veyra' || p.indexOf('/veyra/') === 0) return 'veyra';
+      return 'home';
+    }
+
+    function hexToRgb(hex) {
+      var clean = hex.trim().replace('#', '');
+      if (clean.length === 3) {
+        clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+      }
+      var num = parseInt(clean, 16);
+      if (isNaN(num)) return '134, 194, 162';
+      return ((num >> 16) & 255) + ', ' + ((num >> 8) & 255) + ', ' + (num & 255);
+    }
+
+    function getThemeRgb() {
+      var style = getComputedStyle(document.documentElement);
+      return {
+        ink: hexToRgb(style.getPropertyValue('--ink') || '#e8e6dd'),
+        accent: hexToRgb(style.getPropertyValue('--accent') || '#86c2a2'),
+      };
+    }
+
+    function resize() {
+      var isPhone = window.innerWidth < 768;
+      width = window.innerWidth;
+      height = isPhone ? Math.min(window.innerHeight, 640) : window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(performance.now());
+    }
+
+    function sampleWave(x, baseY, lane, mode, now) {
+      var t = (x + offsetX) * 0.025;
+      var base = Math.sin(t + lane * 1.9) * 2.2 + Math.sin(t * 2.3 + lane) * 1.1;
+
+      if (mode === 'labs') {
+        var cycle = ((x + offsetX) % 720 + 720) % 720;
+        if (cycle > 240 && cycle < 390) return baseY + 18; // flat drop
+        if (cycle >= 390 && cycle < 440) {
+          var rec = (cycle - 390) / 50;
+          return baseY + 18 * (1 - rec) + base;
+        }
+        return baseY + base;
+      }
+
+      if (mode === 'veyra') {
+        var burst = ((x + offsetX) % 340 + 340) % 340;
+        if (burst < 55) {
+          return baseY + Math.sin(t * 5.2) * 10 * Math.sin((burst / 55) * Math.PI);
+        }
+        return baseY + base * 0.7;
+      }
+
+      if (mode === 'sdk') {
+        var beat = ((x + offsetX) % 140 + 140) % 140;
+        var outOfPlace = Math.floor((x + offsetX) / 140) % 7 === 3;
+        var targetBeat = outOfPlace ? 56 : 20;
+        if (Math.abs(beat - targetBeat) < 8) {
+          return baseY - Math.cos(((beat - targetBeat) / 8) * (Math.PI / 2)) * (outOfPlace ? 22 : 12);
+        }
+        return baseY;
+      }
+
+      var spikeSum = 0;
+      for (var i = 0; i < spikes.length; i++) {
+        var sp = spikes[i];
+        if (sp.lane !== lane) continue;
+        var dx = x - sp.x;
+        if (Math.abs(dx) < 28) {
+          spikeSum -= Math.exp(-(dx * dx) / 120) * sp.amp;
+        }
+      }
+      return baseY + base + spikeSum;
+    }
+
+    function draw(now) {
+      var colors = getThemeRgb();
+      var isPhone = window.innerWidth < 768;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Static graph paper
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(' + colors.ink + ', ' + CONFIG.gridMinorOpacity + ')';
+      ctx.beginPath();
+      for (var gx = 0; gx <= width; gx += CONFIG.gridMinorPx) {
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, height);
+      }
+      for (var gy = 0; gy <= height; gy += CONFIG.gridMinorPx) {
+        ctx.moveTo(0, gy + 0.5);
+        ctx.lineTo(width, gy + 0.5);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(' + colors.ink + ', ' + CONFIG.gridMajorOpacity + ')';
+      ctx.beginPath();
+      for (var mx = 0; mx <= width; mx += CONFIG.gridMajorPx) {
+        ctx.moveTo(mx + 0.5, 0);
+        ctx.lineTo(mx + 0.5, height);
+      }
+      for (var my = 0; my <= height; my += CONFIG.gridMajorPx) {
+        ctx.moveTo(0, my + 0.5);
+        ctx.lineTo(width, my + 0.5);
+      }
+      ctx.stroke();
+
+      // 2. Signal trace(s)
+      var lanes = !isPhone && pageMode === 'lang' ? 3 : 1;
+      ctx.lineWidth = CONFIG.signalWidthPx;
+      ctx.strokeStyle = 'rgba(' + colors.accent + ', ' + CONFIG.signalOpacity + ')';
+
+      for (var l = 0; l < lanes; l++) {
+        var baseY = lanes === 3
+          ? height * (0.34 + l * 0.16)
+          : height * (isPhone ? 0.55 : 0.48);
+
+        ctx.beginPath();
+        for (var sx = 0; sx <= width; sx += 4) {
+          var sy = sampleWave(sx, baseY, l, pageMode, now);
+          if (sx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+
+      // 3. Event tick marks (fade out)
+      for (var k = spikes.length - 1; k >= 0; k--) {
+        var spk = spikes[k];
+        var age = now - spk.birth;
+        if (age > CONFIG.tickFadeMs || spk.x < -60) {
+          spikes.splice(k, 1);
+          continue;
+        }
+        var alpha = Math.max(0, (1 - age / CONFIG.tickFadeMs) * CONFIG.signalOpacity * 1.4);
+        var ly = lanes === 3 ? height * (0.34 + spk.lane * 0.16) : height * (isPhone ? 0.55 : 0.48);
+        ctx.strokeStyle = 'rgba(' + colors.accent + ', ' + alpha + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(spk.x, ly - spk.amp - 6);
+        ctx.lineTo(spk.x, ly - spk.amp - 14);
+        ctx.stroke();
+      }
+    }
+
+    function tick(now) {
+      if (!running) return;
+      rafId = requestAnimationFrame(tick);
+      var minFrameMs = 1000 / CONFIG.maxFps;
+      if (now - lastFrame < minFrameMs) return;
+      var dt = Math.min(0.1, (now - lastFrame) / 1000 || 0.033);
+      lastFrame = now;
+
+      offsetX += CONFIG.speedPxPerSec * dt;
+      for (var i = 0; i < spikes.length; i++) {
+        spikes[i].x -= CONFIG.speedPxPerSec * dt;
+      }
+
+      if (now >= nextSpikeAt) {
+        var laneCount = window.innerWidth >= 768 && pageMode === 'lang' ? 3 : 1;
+        spikes.push({
+          x: width + 10,
+          amp: rand(14, 24),
+          birth: now,
+          lane: Math.floor(Math.random() * laneCount),
+        });
+        nextSpikeAt = now + rand(CONFIG.spikeMinMs, CONFIG.spikeMaxMs);
+      }
+
+      draw(now);
+    }
+
+    function start() {
+      if (reduced || document.hidden) return;
+      running = true;
+      lastFrame = performance.now();
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      running = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else start();
+    });
+    document.addEventListener('astro:page-load', function () {
+      pageMode = getMode();
+      spikes = [];
+      draw(performance.now());
+    });
+
+    resize();
+    if (!reduced) start();
+  })();
+</script>
