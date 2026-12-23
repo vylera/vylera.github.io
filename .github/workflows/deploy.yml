@@ -20,6 +20,9 @@ jobs:
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v4
+        with:
+          # This repository has 64-character commit ids, which checkout@v4 mistakes for a branch name.
+          ref: ${{ github.ref }}
       - name: Install, build, and upload your site
         uses: withastro/action@v5
         with:
