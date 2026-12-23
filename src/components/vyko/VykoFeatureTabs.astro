@@ -221,13 +221,31 @@ concurrent {
   </div>
 </section>
 
+<style>
+  @keyframes tabPanelIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .vyko-panel:not(.hidden) {
+    animation: tabPanelIn 220ms ease-out both;
+  }
+</style>
+
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var tabs = document.querySelectorAll('.vyko-tab');
     var panels = document.querySelectorAll('.vyko-panel');
     if (!tabs.length || !panels.length) return;
 
     tabs.forEach(function (tab) {
+      if (tab.dataset.bound) return;
+      tab.dataset.bound = '1';
       tab.addEventListener('click', function () {
         var target = tab.getAttribute('data-tab-target');
         tabs.forEach(function (t) {
@@ -242,5 +260,5 @@ concurrent {
         });
       });
     });
-  })();
+  });
 </script>

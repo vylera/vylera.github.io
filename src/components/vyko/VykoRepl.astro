@@ -11,73 +11,178 @@
       <h2 class="font-serif text-3xl text-ink">Simulated REPL</h2>
     </div>
     <p class="text-sm text-muted max-w-md">
-      Pick a command below to inspect its structured result. Simulated output for illustration only.
+      Pick a command to watch it execute and inspect its structured result. Simulated output for illustration only.
     </p>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <div class="lg:col-span-5 flex flex-col gap-2">
-      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3 border border-line rounded-[2px] bg-surface hover:border-accent text-ink cursor-pointer transition-colors" data-repl="0">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+    <div class="lg:col-span-5 flex flex-col justify-between gap-2.5">
+      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3.5 border border-accent rounded-[2px] bg-surface hover:border-accent hover:translate-x-0.5 text-ink cursor-pointer transition-all duration-150 flex-1 flex items-center" data-repl="0">
         net: diagnose &#123; host: "db.internal" &#125;
       </button>
-      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3 border border-line rounded-[2px] bg-surface hover:border-accent text-ink cursor-pointer transition-colors" data-repl="1">
+      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3.5 border border-line rounded-[2px] bg-surface hover:border-accent hover:translate-x-0.5 text-ink cursor-pointer transition-all duration-150 flex-1 flex items-center" data-repl="1">
         net: portscan &#123; host: "10.0.0.5" ports: 1..1024 &#125;
       </button>
-      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3 border border-line rounded-[2px] bg-surface hover:border-accent text-ink cursor-pointer transition-colors" data-repl="2">
+      <button type="button" class="repl-btn text-left font-mono text-xs sm:text-sm px-4 py-3.5 border border-line rounded-[2px] bg-surface hover:border-accent hover:translate-x-0.5 text-ink cursor-pointer transition-all duration-150 flex-1 flex items-center" data-repl="2">
         checks |&gt; filter: status == "drifted"
       </button>
     </div>
 
-    <div class="lg:col-span-7 window-frame">
+    <div class="lg:col-span-7 window-frame flex flex-col">
       <div class="window-frame-bar">
-        <span>vyko repl (concept)</span>
+        <div class="flex items-center gap-2">
+          <span id="repl-dot" class="inline-block w-2 h-2 rounded-full bg-good" aria-hidden="true"></span>
+          <span>vyko repl (concept)</span>
+        </div>
         <span id="repl-type" class="font-mono text-xs text-accent">Result&lt;DiagnoseReport&gt;</span>
       </div>
-      <pre id="repl-out" class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.78rem] sm:text-[0.82rem] leading-[1.65] p-5 overflow-x-auto m-0 min-h-[12rem]"><code>vyko&gt; net: diagnose &#123; host: "db.internal" &#125;
-
-&#123;
-  host: "db.internal",
-  dns: "ok",
-  resolved: "10.0.0.14",
-  latencyMs: 14,
-  reachable: true
-&#125;</code></pre>
+      <div id="repl-out" class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.78rem] sm:text-[0.82rem] leading-[1.6] px-5 py-4 overflow-x-auto flex-1 flex flex-col justify-center"></div>
     </div>
   </div>
 </section>
 
+<style>
+  @keyframes replLineIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .repl-line-in {
+    animation: replLineIn 180ms ease-out both;
+  }
+</style>
+
 <script is:inline>
-  (function () {
+  document.addEventListener('astro:page-load', function () {
     var out = document.getElementById('repl-out');
     var typeEl = document.getElementById('repl-type');
+    var dot = document.getElementById('repl-dot');
     var btns = document.querySelectorAll('.repl-btn');
     if (!out || !typeEl || !btns.length) return;
 
     var samples = [
       {
         type: 'Result<DiagnoseReport>',
-        text: 'vyko> net: diagnose { host: "db.internal" }\n\n{\n  host: "db.internal",\n  dns: "ok",\n  resolved: "10.0.0.14",\n  latencyMs: 14,\n  reachable: true\n}',
+        cmd: 'net: diagnose { host: "db.internal" }',
+        lines: [
+          '{',
+          '  host: "db.internal",',
+          '  dns: "ok",',
+          '  resolved: "10.0.0.14",',
+          '  latencyMs: 14,',
+          '  reachable: true',
+          '}',
+        ],
       },
       {
         type: 'Result<PortScanReport>',
-        text: 'vyko> net: portscan { host: "10.0.0.5" ports: 1..1024 }\n\n{\n  host: "10.0.0.5",\n  scanned: 1024,\n  openPorts: [22, 443],\n  durationMs: 1320\n}',
+        cmd: 'net: portscan { host: "10.0.0.5" ports: 1..1024 }',
+        lines: [
+          '{',
+          '  host: "10.0.0.5",',
+          '  scanned: 1024,',
+          '  openPorts: [22, 443],',
+          '  durationMs: 1320',
+          '}',
+        ],
       },
       {
         type: 'List<IntegrityEvent>',
-        text: 'vyko> checks |> filter: status == "drifted"\n\n[\n  {\n    path: "C:\\Projects\\app.config",\n    status: "drifted",\n    reason: "hash_mismatch"\n  }\n]',
+        cmd: 'checks |> filter: status == "drifted"',
+        lines: [
+          '[',
+          '  {',
+          '    path: "C:\\Projects\\app.config",',
+          '    status: "drifted",',
+          '    reason: "hash_mismatch"',
+          '  }',
+          ']',
+        ],
       },
     ];
 
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timers = [];
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function renderSample(idx, animate) {
+      clearTimers();
+      var s = samples[idx];
+      if (!s) return;
+      typeEl.textContent = s.type;
+      out.innerHTML = '';
+
+      var promptRow = document.createElement('div');
+      promptRow.className = 'mb-2';
+      var p = document.createElement('span');
+      p.className = 'text-[#86c2a2]';
+      p.textContent = 'vyko> ';
+      var cmdSpan = document.createElement('span');
+      cmdSpan.className = 'text-[#f6f5f1]';
+      promptRow.appendChild(p);
+      promptRow.appendChild(cmdSpan);
+      out.appendChild(promptRow);
+
+      if (!animate || reduced) {
+        cmdSpan.textContent = s.cmd;
+        s.lines.forEach(function (l) {
+          var row = document.createElement('div');
+          row.className = 'text-[#e8e6dd] whitespace-pre';
+          row.textContent = l;
+          out.appendChild(row);
+        });
+        if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-good';
+        return;
+      }
+
+      if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-warn';
+      var c = 0;
+      function typeChar() {
+        c++;
+        cmdSpan.textContent = s.cmd.slice(0, c);
+        if (c < s.cmd.length) {
+          timers.push(setTimeout(typeChar, 14));
+        } else {
+          s.lines.forEach(function (l, i) {
+            timers.push(setTimeout(function () {
+              var row = document.createElement('div');
+              row.className = 'text-[#e8e6dd] whitespace-pre repl-line-in';
+              row.textContent = l;
+              out.appendChild(row);
+              if (i === s.lines.length - 1 && dot) {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-good';
+              }
+            }, 80 + i * 55));
+          });
+        }
+      }
+      typeChar();
+    }
+
+    renderSample(0, false);
+
     btns.forEach(function (btn) {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
       btn.addEventListener('click', function () {
         var idx = parseInt(btn.getAttribute('data-repl') || '0', 10);
-        var s = samples[idx];
-        if (!s) return;
-        typeEl.textContent = s.type;
-        out.textContent = s.text;
-        btns.forEach(function (b) { b.classList.remove('border-accent'); });
+        btns.forEach(function (b) {
+          b.classList.remove('border-accent');
+          b.classList.add('border-line');
+        });
+        btn.classList.remove('border-line');
         btn.classList.add('border-accent');
+        renderSample(idx, true);
       });
     });
-  })();
+  });
 </script>
