@@ -1,26 +1,17 @@
 ---
-import { Image } from 'astro:assets';
-import attackImg from '../../assets/screenshots/new-attack-path.png';
-import waysImg from '../../assets/screenshots/new-ways-to-fix.png';
-
 const items = [
-  ['Networking', 'A service listening on the wrong address, a port already taken, a firewall that drops the traffic, a name that points to the wrong place. Lessons show the commands and their real output, and a project ends with a page served through a closed firewall.'],
-  ['More of Linux', 'Accounts that cannot sign in, a full filesystem, a runaway process and a job whose errors are not in the journal.'],
-  ['Longer investigations', 'One case follows a break-in from the first password guess to a program calling home, then lays out the attack path.'],
-  ['Fix it your way', 'The machine is checked, not the commands you typed. After you submit, many problems show the other sound fixes and when to prefer each.'],
-];
-
-const shots = [
-  { image: attackImg, alt: 'The attack path in Veyra Labs: numbered stages from reaching the server to leaving a way back in.', caption: 'The attack path, shown after you submit an investigation.' },
-  { image: waysImg, alt: 'Two ways to fix a firewall problem, each with when to use it.', caption: 'Other sound fixes, shown after you submit a problem.' },
+  ['An evidence board', 'On any investigation, pin log records and say what each one shows. After you submit, see which steps of the intrusion your records cover. It does not change your score.'],
+  ['Windows Server', 'Five problems on your own Windows Server evaluation VM: a stopped service, NTFS permissions, a firewall rule, a blocked local account and a broken scheduled task, each with a lesson and questions.'],
+  ['New investigations', 'A new local administrator and a cleared Security log, each as an attack and as ordinary administration. Two more with missing evidence, and a lesson on what logs cannot tell you.'],
+  ['A storage page', "See the app's files, your VMs and the installer images, with their sizes, their folders and what is safe to remove."],
 ];
 ---
 
 <section id="new" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
-  <p class="label text-accent mb-3">New in 0.2.0</p>
-  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Find out why a server cannot be reached.</h2>
+  <p class="label text-accent mb-3">New in 0.3.0</p>
+  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Keep your evidence. Now on Windows Server too.</h2>
 
-  <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0 mb-14">
+  <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0">
     {items.map(([title, text]) => (
       <li class="border-t-2 border-accent pt-4 reveal">
         <h3 class="font-serif text-2xl text-ink mb-2">{title}</h3>
@@ -28,13 +19,4 @@ const shots = [
       </li>
     ))}
   </ul>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-    {shots.map((shot) => (
-      <figure class="m-0 reveal">
-        <Image src={shot.image} alt={shot.alt} widths={[400, 766]} sizes="(min-width: 768px) 34rem, 100vw" class="w-full h-auto border border-line" />
-        <figcaption class="text-xs text-muted mt-2.5">{shot.caption}</figcaption>
-      </figure>
-    ))}
-  </div>
 </section>
