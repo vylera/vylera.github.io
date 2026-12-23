@@ -1,7 +1,8 @@
 // The optional site soundtrack. Off until a visitor turns it on, and nothing is fetched before that.
 // The script runs once per visit, so the music carries on between pages; only the header buttons are replaced.
-const TRACKS = ['/media/music/track-1.m4a', '/media/music/track-2.m4a', '/media/music/track-3.m4a'];
-const LEVEL = 0.6; // the files themselves are matched and quiet
+// Each file is matched to the promo video's loudness, so the middle of the slider (gain 1) sounds like the video at full volume.
+const TRACKS = [1, 2, 3, 4].map((n) => `/media/music/track-${n}.m4a`);
+const VOLUME_KEY = 'vylera-volume';
 const FADE = 3; // crossfade between tracks, seconds
 const PRELOAD = 12; // the next track is fetched this long before the current one ends
 
@@ -19,6 +20,12 @@ let timer = 0;
 let pauseTimer = 0;
 const loaded = new Map<number, Promise<AudioBuffer>>();
 const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+let volume = 50;
+try {
+  const saved = Number(localStorage.getItem(VOLUME_KEY) ?? 50);
+  if (saved >= 0 && saved <= 100) volume = saved;
+} catch {}
+const level = () => volume / 50;
 
 const load = (i: number) => {
   let buffer = loaded.get(i);
@@ -79,6 +86,9 @@ function turnOn() {
     ctx = new AudioContext();
     analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.85;
+    analyser.minDecibels = -90;
+    analyser.maxDecibels = -20;
     master = ctx.createGain();
     analyser.connect(master).connect(ctx.destination);
   }
@@ -86,7 +96,7 @@ function turnOn() {
   window.clearTimeout(pauseTimer);
   ctx.resume();
   master.gain.value = 0;
-  ramp(master, LEVEL, 0.8);
+  ramp(master, level(), 0.8);
   if (!current) start(index, 0.8);
   timer = window.setInterval(watch, 500);
   show();
@@ -102,50 +112,105 @@ function turnOff() {
   show();
 }
 
+// The line is two threads, like the two leaves of the logo. Low, middle and high parts of the music each bend it in their
+// own slow wave. It eases flat when the music stops, and nothing is drawn while it is off or the tab is hidden.
+const BANDS = [[1, 8], [8, 48], [48, 180]];
+const energy = [0, 0, 0];
+const peak = [60, 40, 20];
+const bins = new Uint8Array(512);
+let presence = 0; // 0 flat, 1 fully moving
+let phase = 0;
+let last = 0;
+let colour = '';
+
 function draw(time: number) {
+  frame = 0;
   const canvas = document.querySelector<HTMLCanvasElement>('[data-sound-line]');
-  if (!canvas || !on) return;
+  if (!canvas || document.hidden) return;
+  const ratio = window.devicePixelRatio || 1;
+  const width = 48;
+  const height = 20;
+  if (canvas.width !== Math.round(width * ratio)) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+  }
   const g = canvas.getContext('2d')!;
-  const { width, height } = canvas;
-  let level = 0.03;
-  if (!still.matches) {
-    const samples = new Uint8Array(analyser.fftSize);
-    analyser.getByteTimeDomainData(samples);
-    level = Math.sqrt(samples.reduce((sum, s) => sum + ((s - 128) / 128) ** 2, 0) / samples.length);
-  }
-  smooth += (level - smooth) * 0.08;
-  const reach = Math.min(height * 0.38, height * 0.08 + smooth * height * 6);
-  const phase = still.matches ? 0 : time / 700;
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
   g.clearRect(0, 0, width, height);
-  g.lineWidth = 3;
+  colour ||= getComputedStyle(canvas).color;
+
+  const step = Math.min(64, last ? time - last : 16);
+  last = time;
+  const moving = !still.matches;
+  presence = moving ? presence + ((on ? 1 : 0) - presence) * Math.min(1, step / 220) : 0.5;
+  if (moving && analyser) {
+    analyser.getByteFrequencyData(bins);
+    BANDS.forEach(([from, to], i) => {
+      let sum = 0;
+      for (let b = from; b < to; b++) sum += bins[b];
+      const mean = sum / (to - from);
+      // Measured against its own recent loudest, so quiet tracks move the line as much as loud ones.
+      peak[i] = Math.max(mean, peak[i] * 0.999, 20);
+      const target = mean / peak[i];
+      energy[i] += (target ** 3 - energy[i]) * Math.min(1, step / (target ** 3 > energy[i] ? 90 : 320));
+    });
+    phase += step / 1000;
+  } else energy.fill(0.5);
+
+  g.strokeStyle = colour;
   g.lineCap = 'round';
-  g.strokeStyle = getComputedStyle(canvas).color;
-  g.beginPath();
-  for (let x = 3; x <= width - 3; x += 2) {
-    const t = x / width;
-    const y = height / 2 + Math.sin(Math.PI * t) * reach * (Math.sin(t * 8 - phase) * 0.75 + Math.sin(t * 15 + phase * 0.6) * 0.25);
-    x === 3 ? g.moveTo(x, y) : g.lineTo(x, y);
+  for (const [offset, thickness, alpha] of [[1.7, 1, 0.4], [0, 1.75, 1]]) {
+    g.lineWidth = thickness;
+    g.globalAlpha = alpha;
+    g.beginPath();
+    for (let x = 2; x <= width - 2; x += 1) {
+      const t = (x - 2) / (width - 4);
+      const bend =
+        energy[0] * 4.6 * Math.sin(t * 6.3 - phase * 1.7 + offset) +
+        energy[1] * 2.6 * Math.sin(t * 11 + phase * 2.3 + offset * 1.6) +
+        energy[2] * 1.3 * Math.sin(t * 19 - phase * 3.4 + offset * 2.2);
+      const y = height / 2 + Math.sin(Math.PI * t) * presence * bend;
+      x === 2 ? g.moveTo(x, y) : g.lineTo(x, y);
+    }
+    g.stroke();
   }
-  g.stroke();
-  if (!still.matches) frame = requestAnimationFrame(draw);
+  if (moving && (on || presence > 0.02)) frame = requestAnimationFrame(draw);
 }
-let smooth = 0;
+
+function animate() {
+  cancelAnimationFrame(frame);
+  last = 0;
+  frame = requestAnimationFrame(draw);
+}
+
+const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
+
+function openPanel(open: boolean) {
+  const panel = find('[data-sound-panel]');
+  if (!panel) return;
+  panel.hidden = !open;
+  find('[data-volume-button]')!.setAttribute('aria-expanded', String(open));
+}
 
 function show() {
-  const toggle = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+  const toggle = find<HTMLButtonElement>('[data-sound-toggle]');
   if (!toggle) return;
   toggle.hidden = false;
   toggle.setAttribute('aria-pressed', String(on));
   toggle.title = on ? 'Turn the music off' : 'Turn on music';
   toggle.dataset.on = on ? '1' : '';
-  document.querySelector<HTMLButtonElement>('[data-sound-next]')!.hidden = !on;
-  cancelAnimationFrame(frame);
-  if (on) frame = requestAnimationFrame(draw);
+  find('.sound-next')!.hidden = !on;
+  find('[data-sound-volume]')!.hidden = !on;
+  find<HTMLInputElement>('[data-volume]')!.value = String(volume);
+  if (!on) openPanel(false);
+  if (analyser) animate();
 }
 
 if ('AudioContext' in window) {
   document.addEventListener('click', (event) => {
     const target = event.target as Element;
+    if (target.closest('[data-volume-button]')) openPanel(find('[data-sound-panel]')!.hidden);
+    else if (!target.closest('[data-sound-panel]')) openPanel(false);
     if (target.closest('[data-sound-toggle]')) on ? turnOff() : turnOn();
     else if (target.closest('[data-sound-next]') && on) start((index + 1) % TRACKS.length, 1);
   });
@@ -156,7 +221,32 @@ if ('AudioContext' in window) {
   };
   document.addEventListener('play', videoHeard, true);
   document.addEventListener('volumechange', videoHeard, true);
-  document.addEventListener('astro:after-swap', show);
+  document.addEventListener('input', (event) => {
+    const slider = event.target;
+    if (!(slider instanceof HTMLInputElement) || !slider.matches('[data-volume]')) return;
+    volume = Number(slider.value);
+    if (on) ramp(master, level(), 0.05);
+    try {
+      localStorage.setItem(VOLUME_KEY, String(volume));
+    } catch {}
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || find('[data-sound-panel]')?.hidden !== false) return;
+    openPanel(false);
+    find('[data-volume-button]')!.focus();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && analyser) animate();
+  });
+  // The line takes the theme's accent colour.
+  new MutationObserver(() => {
+    colour = '';
+    if (analyser) animate();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('astro:after-swap', () => {
+    colour = '';
+    show();
+  });
   still.addEventListener('change', show);
   show();
 }

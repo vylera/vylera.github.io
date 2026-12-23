@@ -1,26 +1,43 @@
 ---
 // Buttons for the optional soundtrack. The behaviour is in scripts/soundtrack.ts.
 const button =
-  'inline-flex items-center justify-center h-8 border border-line rounded-[2px] bg-surface text-muted hover:text-ink hover:border-rule cursor-pointer';
+  'items-center justify-center h-8 border border-line rounded-[2px] bg-surface text-muted hover:text-ink hover:border-rule cursor-pointer';
 ---
 
 <button type="button" data-sound-toggle hidden aria-pressed="false" aria-label="Music" title="Turn on music" class:list={[button, 'sound-toggle']}>
   <svg class="sound-off w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
     <path d="M3 12c2 0 2-4 4.5-4S10 17 12.5 17 15 7 17.5 7 19 12 21 12" />
   </svg>
-  <canvas data-sound-line class="sound-line text-accent" width="96" height="40" aria-hidden="true"></canvas>
+  <canvas data-sound-line class="sound-line text-accent" aria-hidden="true"></canvas>
 </button>
-<button type="button" data-sound-next hidden aria-label="Next track" title="Next track" class:list={[button, 'w-8']}>
+
+<button type="button" data-sound-next hidden aria-label="Next track" title="Next track" class:list={[button, 'sound-next w-8 hidden sm:inline-flex']}>
   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l9 6-9 6zM16 6h2v12h-2z" /></svg>
 </button>
 
+<div class="relative" data-sound-volume hidden>
+  <button type="button" data-volume-button aria-label="Music volume" title="Music volume" aria-expanded="false" aria-controls="sound-panel" class:list={[button, 'inline-flex w-8']}>
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />
+    </svg>
+  </button>
+  <div id="sound-panel" data-sound-panel hidden class="sound-panel absolute top-full right-0 mt-2 flex items-center gap-2 bg-surface border border-rule rounded-[2px] px-3 h-11 z-50">
+    <input type="range" data-volume min="0" max="100" step="1" aria-label="Music volume" class="w-28 accent-[var(--accent)] cursor-pointer" />
+    <button type="button" data-sound-next aria-label="Next track" title="Next track" class:list={[button, 'inline-flex w-8 sm:hidden']}>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l9 6-9 6zM16 6h2v12h-2z" /></svg>
+    </button>
+  </div>
+</div>
+
 <style>
-  .sound-toggle { width: 2rem; }
-  .sound-toggle[hidden] { display: none; }
-  .sound-toggle .sound-line { display: none; width: 3rem; height: 1.25rem; }
+  .sound-toggle { position: relative; display: inline-flex; width: 2rem; overflow: hidden; transition: width 0.35s ease; }
+  .sound-toggle[hidden], .sound-next[hidden], [data-sound-volume][hidden], .sound-panel[hidden] { display: none; }
+  .sound-off, .sound-line { position: absolute; top: 50%; left: 50%; translate: -50% -50%; transition: opacity 0.35s ease; }
+  .sound-line { width: 3rem; height: 1.25rem; opacity: 0; }
   .sound-toggle[data-on='1'] { width: 3.5rem; }
-  .sound-toggle[data-on='1'] .sound-off { display: none; }
-  .sound-toggle[data-on='1'] .sound-line { display: block; }
+  .sound-toggle[data-on='1'] .sound-off { opacity: 0; }
+  .sound-toggle[data-on='1'] .sound-line { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .sound-toggle, .sound-off, .sound-line { transition: none; } }
 </style>
 
 <script>
