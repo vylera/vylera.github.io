@@ -1,15 +1,18 @@
 ---
+import TypingPreview from '../TypingPreview.astro';
+import { vykoSnippets } from '../../data/vykoSnippets';
 ---
 
 <section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20">
-  <div class="max-w-3xl mb-10">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-10">
+  <div class="lg:col-span-6">
     <div class="flex flex-wrap items-center gap-2.5 mb-3">
       <span class="label text-accent">Vyko Lang</span>
       <span class="font-mono text-xs text-warn border border-warn/40 bg-warn/10 px-2 py-0.5 rounded-[2px]">
         Experimental · Concept &amp; intended direction
       </span>
     </div>
-    <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.3rem] leading-[1.08] tracking-tight text-ink mb-5">
+    <h1 class="font-serif text-4xl sm:text-5xl lg:text-[2.9rem] leading-[1.08] tracking-tight text-ink mb-5">
       A declarative language for IT automation, security, and systems administration.
     </h1>
     <p class="font-serif text-lg sm:text-xl text-muted leading-relaxed mb-6">
@@ -26,6 +29,8 @@
       </a>
       <a href="#works-today" class="btn-secondary">What works today</a>
     </div>
+  </div>
+  <TypingPreview class="lg:col-span-6" snippets={vykoSnippets} badge="Concept" label="Concept examples of Vyko Lang code." />
   </div>
 
   <!-- Signature visual: concurrent {} block beside parallel execution lanes -->

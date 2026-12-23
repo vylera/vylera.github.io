@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HowItsBuilt from '../components/HowItsBuilt.astro';
+import AttackTimeline from '../components/AttackTimeline.astro';
 ---
 
 <BaseLayout
@@ -38,32 +39,7 @@ import HowItsBuilt from '../components/HowItsBuilt.astro';
 
       <!-- Main visual: simulated attack producing correlated log events -->
       <div class="lg:col-span-7">
-        <div class="window-frame">
-          <div class="window-frame-bar">
-            <span>veyra generate --preset password-spray --seed 42</span>
-            <div class="flex items-center gap-3">
-              <span class="hidden sm:inline text-[0.68rem] uppercase tracking-wider">Illustration</span>
-              <button
-                id="veyra-replay"
-                type="button"
-                class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer"
-              >
-                Replay
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-surface p-5 sm:p-6">
-            <div class="flex items-center justify-between text-xs font-mono text-muted pb-3 mb-4 border-b border-line">
-              <span>One sign-in, four witnesses</span>
-              <span id="veyra-count" class="text-accent">0 / 4 events</span>
-            </div>
-            <ol id="veyra-events" class="space-y-4 min-h-[16.5rem]"></ol>
-          </div>
-        </div>
-        <p class="text-xs text-muted mt-2.5">
-          Illustration using the exact records from Veyra's README (<code class="text-ink">password-spray --seed 42</code>), sitting among 16,090 records of ordinary work.
-        </p>
+        <AttackTimeline />
       </div>
     </div>
   </section>
@@ -161,93 +137,3 @@ veyra study           # read the briefing and start investigating</code></pre>
     </div>
   </section>
 </BaseLayout>
-
-<script is:inline>
-  document.addEventListener('astro:page-load', function () {
-    var list = document.getElementById('veyra-events');
-    var count = document.getElementById('veyra-count');
-    var replay = document.getElementById('veyra-replay');
-    if (!list || !count) return;
-
-    var events = [
-      {
-        time: '07:09:42 UTC',
-        source: 'pfSense firewall',
-        detail: '198.51.100.14 → 10.20.1.15, port 3389, pass',
-      },
-      {
-        time: '07:09:47 UTC',
-        source: 'Windows Security 4624',
-        detail: 'yuki.banerjee signs in remotely from 198.51.100.14, logon ID 0x9d9f6d',
-      },
-      {
-        time: '07:09:47 UTC',
-        source: 'Terminal Services 21',
-        detail: 'same user and address open session 7',
-      },
-      {
-        time: '07:10:33 UTC',
-        source: 'Sysmon 1',
-        detail: 'whoami /all runs in session 7, logon ID 0x9d9f6d',
-      },
-    ];
-
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var timer = null;
-
-    function addEvent(ev, idx) {
-      var li = document.createElement('li');
-      li.className = 'border-l-2 border-accent pl-4 py-1';
-      var head = document.createElement('div');
-      head.className = 'flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-xs mb-1';
-      var t = document.createElement('span');
-      t.className = 'text-accent font-semibold';
-      t.textContent = ev.time;
-      var s = document.createElement('span');
-      s.className = 'text-muted';
-      s.textContent = ev.source;
-      head.appendChild(t);
-      head.appendChild(s);
-
-      var d = document.createElement('div');
-      d.className = 'font-mono text-[0.8rem] text-ink break-words';
-      d.textContent = ev.detail;
-
-      li.appendChild(head);
-      li.appendChild(d);
-      list.appendChild(li);
-      count.textContent = idx + ' / 4 events';
-    }
-
-    function renderAll() {
-      if (timer) clearTimeout(timer);
-      list.innerHTML = '';
-      events.forEach(function (ev, i) { addEvent(ev, i + 1); });
-    }
-
-    function play() {
-      if (timer) clearTimeout(timer);
-      list.innerHTML = '';
-      count.textContent = '0 / 4 events';
-      var i = 0;
-      function tick() {
-        if (i >= events.length) return;
-        addEvent(events[i], i + 1);
-        i++;
-        timer = setTimeout(tick, 480);
-      }
-      tick();
-    }
-
-    if (reduced) renderAll();
-    else play();
-
-    if (replay && !replay.dataset.bound) {
-      replay.dataset.bound = '1';
-      replay.addEventListener('click', function () {
-        if (reduced) renderAll();
-        else play();
-      });
-    }
-  });
-</script>

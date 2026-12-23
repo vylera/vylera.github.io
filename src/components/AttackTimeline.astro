@@ -1,0 +1,111 @@
+---
+// The six log sources Veyra writes. The four attack records are the ones in its README.
+const sources = ['pfSense firewall', 'Windows Security', 'Terminal Services', 'Sysmon', 'Zeek DNS', 'Windows System'];
+const attack = [
+  { lane: 0, x: 52, time: '07:09:42', source: 'pfSense firewall', detail: '198.51.100.14 → 10.20.1.15, port 3389, pass' },
+  { lane: 1, x: 63, time: '07:09:47', source: 'Windows Security 4624', detail: 'yuki.banerjee signs in remotely, logon ID 0x9d9f6d' },
+  { lane: 2, x: 71, time: '07:09:47', source: 'Terminal Services 21', detail: 'same user and address open session 7' },
+  { lane: 3, x: 90, time: '07:10:33', source: 'Sysmon 1', detail: 'whoami /all runs in session 7' },
+];
+// Stand-ins for ordinary work, spread the same way on every build.
+const ordinary = Array.from({ length: 84 }, (_, i) => ({ lane: (i * 5 + Math.floor(i / 6)) % sources.length, x: 2 + ((i * 37.3) % 96) }));
+const y = (lane: number) => ((lane + 0.5) / sources.length) * 100;
+const path = attack.map((e, i) => `${i ? 'L' : 'M'}${e.x} ${y(e.lane)}`).join(' ');
+---
+
+<div class="window-frame at-done" data-timeline>
+  <div class="window-frame-bar gap-3">
+    <span class="truncate">password-spray · seed 42</span>
+    <span class="flex items-center gap-3 shrink-0">
+      <span class="text-[0.68rem] uppercase tracking-wider">Illustration</span>
+      <button type="button" data-pause hidden class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Pause</button>
+    </span>
+  </div>
+
+  <div class="bg-surface p-4 sm:p-5">
+    <div class="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-x-3" aria-hidden="true">
+      <div class="grid grid-rows-6 h-48 font-mono text-[0.65rem] sm:text-xs text-muted">
+        {sources.map((s) => <span class="self-center truncate">{s}</span>)}
+      </div>
+      <div class="relative h-48">
+        {sources.map((_, i) => <span class="absolute inset-x-0 h-px bg-line" style={`top:${y(i)}%`} />)}
+        {ordinary.map((e, i) => <span class="at-mark" style={`left:${e.x}%;top:${y(e.lane)}%;--d:${Math.round(e.x * 18 + (i % 5) * 40)}ms`} />)}
+        <svg class="at-path absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d={path} fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" />
+        </svg>
+        {attack.map((e) => <span class="at-hit" style={`left:${e.x}%;top:${y(e.lane)}%`} />)}
+      </div>
+    </div>
+
+    <p class="at-label font-serif text-lg text-ink text-center my-3">One intruder, four witnesses.</p>
+
+    <ol class="list-none p-0 m-0 space-y-2 border-t border-line pt-3">
+      {attack.map((e) => (
+        <li class="at-line border-l-2 border-accent pl-3 font-mono">
+          <span class="block text-xs"><span class="text-accent font-semibold">{e.time} UTC</span> <span class="text-muted">{e.source}</span></span>
+          <span class="block text-[0.78rem] text-ink break-words">{e.detail}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style is:global>
+  .at-mark, .at-hit { position: absolute; transform: translate(-50%, -50%); }
+  .at-mark { width: 3px; height: 11px; background: var(--muted); opacity: 0; }
+  .at-hit { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); opacity: 0; scale: 2.4; }
+  .at-path { clip-path: inset(-5% 100% -5% -5%); }
+  .at-label { opacity: 0; }
+  .at-line { opacity: 0.25; }
+  .at-mark, .at-hit, .at-path, .at-label, .at-line { transition: opacity 400ms ease, scale 400ms ease; }
+
+  .at-fill .at-mark { opacity: 0.55; transition-delay: var(--d); }
+  .at-hit.on { opacity: 1; scale: 1; }
+  .at-line.on { opacity: 1; }
+  .at-joined .at-path { clip-path: inset(-5%); transition: clip-path 1100ms ease-in-out; }
+  .at-joined .at-mark { opacity: 0.22; transition-delay: 0ms; }
+  .at-joined .at-label { opacity: 1; transition-delay: 900ms; }
+
+  /* The finished picture: what is served, and what reduced motion keeps. */
+  .at-done .at-mark { opacity: 0.22; }
+  .at-done .at-hit, .at-done .at-label, .at-done .at-line { opacity: 1; scale: 1; }
+  .at-done .at-path { clip-path: inset(-5%); }
+</style>
+
+<script>
+  import { loopWhileVisible, stillPreferred } from '../scripts/loop';
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-timeline]');
+    if (!root || stillPreferred()) return;
+    const hits = [...root.querySelectorAll('.at-hit')];
+    const lines = [...root.querySelectorAll('.at-line')];
+
+    // Ordinary work fills in, the four attack records appear, they join up, and it starts over.
+    let step = 0;
+    const clear = () => {
+      root.classList.remove('at-done', 'at-fill', 'at-joined');
+      [...hits, ...lines].forEach((el) => el.classList.remove('on'));
+    };
+    clear();
+    loopWhileVisible(root, () => {
+      const now = step++;
+      if (now === 0) {
+        root.classList.add('at-fill');
+        return 2400;
+      }
+      if (now <= hits.length) {
+        hits[now - 1].classList.add('on');
+        lines[now - 1].classList.add('on');
+        return 700;
+      }
+      if (now === hits.length + 1) {
+        root.classList.add('at-joined');
+        return 5000;
+      }
+      step = 0;
+      clear();
+      return 900;
+    });
+  });
+</script>

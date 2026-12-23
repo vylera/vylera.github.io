@@ -1,5 +1,7 @@
 ---
 import LabVideo from '../LabVideo.astro';
+import TypingPreview from '../TypingPreview.astro';
+import { vykoSnippets } from '../../data/vykoSnippets';
 ---
 
 <section class="max-w-6xl mx-auto px-5 sm:px-8 pb-16 sm:pb-24">
@@ -51,26 +53,7 @@ import LabVideo from '../LabVideo.astro';
         </div>
 
         <div>
-          <div class="window-frame mb-5">
-            <div class="window-frame-bar">
-              <span>checks.vko</span>
-              <span class="text-[0.68rem] uppercase tracking-wider">Concept</span>
-            </div>
-            <a href="/vyko-lang" class="block focus-visible:outline-none">
-              <pre class="bg-[#121411] text-[#e8e6dd] font-mono text-[0.72rem] sm:text-[0.76rem] leading-[1.58] p-4 sm:p-5 overflow-x-auto m-0 aspect-[16/10] flex flex-col justify-center"><code><span class="text-[#86c2a2]">let</span> target = <span class="text-[#dcb05a]">"C:\Services"</span>
-
-<span class="text-[#86c2a2]">integrity:</span> <span class="text-[#f6f5f1]">createbaseline</span> &#123;
-    <span class="text-[#a7ac9f]">sourcePath:</span> $target
-    <span class="text-[#a7ac9f]">recursive:</span> <span class="text-[#8fcb8c]">true</span>
-    <span class="text-[#a7ac9f]">storage:</span> <span class="text-[#f6f5f1]">azure</span> &#123;
-        <span class="text-[#a7ac9f]">storageAccount:</span> <span class="text-[#dcb05a]">"vykoaccount"</span>
-        <span class="text-[#a7ac9f]">containerName:</span> <span class="text-[#dcb05a]">"baselines"</span>
-    &#125;
-&#125;
-
-<span class="text-[#86c2a2]">on:</span> <span class="text-[#f6f5f1]">drift</span> &#123; <span class="text-[#86c2a2]">net:</span> <span class="text-[#f6f5f1]">diagnose</span> &#123; <span class="text-[#a7ac9f]">host:</span> <span class="text-[#dcb05a]">"db.internal"</span> &#125; &#125;</code></pre>
-            </a>
-          </div>
+          <TypingPreview class="mb-5" snippets={vykoSnippets} badge="Concept" label="Concept examples of Vyko Lang code." />
           <div class="flex flex-wrap items-center gap-3">
             <a href="/vyko-lang" class="btn-primary text-sm py-2 px-4">
               Explore Vyko Lang <span aria-hidden="true">→</span>

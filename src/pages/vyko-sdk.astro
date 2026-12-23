@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HowItsBuilt from '../components/HowItsBuilt.astro';
+import IntegrityWatch from '../components/IntegrityWatch.astro';
 ---
 
 <BaseLayout
@@ -37,39 +38,7 @@ import HowItsBuilt from '../components/HowItsBuilt.astro';
 
       <!-- Main visual: file change caught by integrity check beside short C# example -->
       <div class="lg:col-span-7 space-y-5">
-        <div class="window-frame">
-          <div class="window-frame-bar">
-            <span>Vyko.Integrity — file integrity check</span>
-            <div class="flex items-center gap-3">
-              <span class="hidden sm:inline text-[0.68rem] uppercase tracking-wider">Illustration</span>
-              <button
-                id="sdk-toggle"
-                type="button"
-                class="text-xs text-accent hover:underline underline-offset-2 cursor-pointer"
-              >
-                Simulate file change
-              </button>
-            </div>
-          </div>
-
-          <div class="p-5 sm:p-6 bg-surface">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-              <div class="border border-line rounded-[2px] p-3.5 bg-sunk/40">
-                <div class="text-muted mb-1.5">Baseline (SHA256)</div>
-                <div class="text-ink font-semibold mb-1">config/app.json</div>
-                <div class="text-muted break-all">a3f19c…82e4d1</div>
-              </div>
-              <div id="sdk-current-box" class="border border-line rounded-[2px] p-3.5 bg-sunk/40 transition-colors">
-                <div class="text-muted mb-1.5">Current scan</div>
-                <div class="text-ink font-semibold mb-1">config/app.json</div>
-                <div id="sdk-current-hash" class="text-good break-all">a3f19c…82e4d1</div>
-              </div>
-            </div>
-            <div id="sdk-alert" class="mt-4 pt-3 border-t border-line font-mono text-xs text-good">
-              Status: baseline matches — no alerts raised.
-            </div>
-          </div>
-        </div>
+        <IntegrityWatch />
 
         <div class="window-frame">
           <div class="window-frame-bar">
@@ -169,33 +138,3 @@ var integrity = provider.GetRequiredService&lt;IVyko&gt;().Integrity;</code></pr
     </div>
   </section>
 </BaseLayout>
-
-<script is:inline>
-  document.addEventListener('astro:page-load', function () {
-    var btn = document.getElementById('sdk-toggle');
-    var box = document.getElementById('sdk-current-box');
-    var hash = document.getElementById('sdk-current-hash');
-    var alertEl = document.getElementById('sdk-alert');
-    if (!btn || !box || !hash || !alertEl) return;
-
-    var changed = false;
-    btn.addEventListener('click', function () {
-      changed = !changed;
-      if (changed) {
-        hash.textContent = '9d02b7…14c0f8 (modified)';
-        hash.className = 'text-bad break-all';
-        box.style.borderColor = 'var(--bad)';
-        alertEl.textContent = 'Alert: ScanBaseline detected a hash mismatch on config/app.json.';
-        alertEl.className = 'mt-4 pt-3 border-t border-line font-mono text-xs text-bad';
-        btn.textContent = 'Restore baseline';
-      } else {
-        hash.textContent = 'a3f19c…82e4d1';
-        hash.className = 'text-good break-all';
-        box.style.borderColor = '';
-        alertEl.textContent = 'Status: baseline matches — no alerts raised.';
-        alertEl.className = 'mt-4 pt-3 border-t border-line font-mono text-xs text-good';
-        btn.textContent = 'Simulate file change';
-      }
-    });
-  });
-</script>
