@@ -35,6 +35,7 @@ const {
   >
     <source src={`/media/${name}.mp4`} type="video/mp4" />
   </video>
+  <noscript><img class="w-full h-auto block aspect-[16/10]" width="1440" height="900" loading="lazy" src={`/media/${name}.webp`} alt={label} /></noscript>
 </div>
 
 <script>

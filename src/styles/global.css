@@ -192,6 +192,37 @@
   }
 }
 
+@layer base {
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Without JavaScript nothing may stay hidden, and the phone menu is simply open. */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  [data-lab-video] video,
+  [data-play],
+  [data-full],
+  [data-menu-open],
+  #theme-toggle,
+  #mobile-menu-toggle {
+    display: none !important;
+  }
+}
+
+@media (scripting: none) and (max-width: 767px) {
+  #mobile-nav {
+    display: block !important;
+  }
+  header.sticky {
+    position: static;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
