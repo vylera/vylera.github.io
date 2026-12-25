@@ -1,6 +1,7 @@
 ---
 // The app's Linux desktop, running on the same simulated server as the demo. Wide screens can open it; narrow
 // screens, where its windows would be cramped, get a short recording of it.
+import LabsPlaySign from './LabsPlaySign.astro';
 ---
 
 <section id="desktop" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-os>
@@ -8,22 +9,31 @@
     <p class="label text-accent mb-3">The desktop</p>
     <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink mb-4">The same server, with windows.</h2>
     <p class="font-serif text-lg text-muted leading-relaxed">
-      Every simulated Linux server in the app also has a desktop. Files, the editor and the monitor work on the same machine as the terminal.
+      Every simulated Linux server in the app also has a desktop. Files, the editor and the monitor work on the same machine as the terminal. This one runs right here in your browser, with nothing to install.
     </p>
   </div>
 
-  <div class="window-frame hidden lg:block">
+  <div class="demo-js hidden lg:flex flex-wrap items-center gap-3 mb-4">
+    <button type="button" data-open class="btn-primary cursor-pointer">Open the desktop</button>
+    <button type="button" data-full data-row class="btn-secondary cursor-pointer">Full screen</button>
+  </div>
+
+  <div data-box class="window-frame hidden lg:block">
     <div class="window-frame-bar gap-3">
       <span class="truncate">veyra-sim · simulated</span>
-      <button type="button" data-shut hidden class="shrink-0 text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Close</button>
+      <span data-tools hidden class="flex gap-4 shrink-0">
+        <button type="button" data-full class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Full screen</button>
+        <button type="button" data-shut class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Close</button>
+      </span>
     </div>
-    <div data-stage class="relative aspect-[16/10] max-h-[calc(100svh-9rem)] w-full bg-[#0e121b]">
+    <div data-stage class="showcase-stage relative aspect-[16/10] max-h-[calc(100svh-9rem)] w-full bg-[#0e121b]">
       <img src="/media/desktop.webp" width="2000" height="1250" loading="lazy" decoding="async"
         alt="The simulated Linux desktop with a file manager, a terminal and the system monitor open." class="absolute inset-0 w-full h-full object-cover object-top" />
-      <button type="button" data-open class="btn-primary demo-js absolute left-1/2 bottom-24 -translate-x-1/2 whitespace-nowrap cursor-pointer">Open the desktop</button>
+      <button type="button" data-cover tabindex="-1" aria-hidden="true" class="demo-js group absolute inset-0 w-full flex items-center justify-center cursor-pointer"><LabsPlaySign>Open the desktop</LabsPlaySign></button>
+      <p data-wait hidden role="status" class="absolute left-1/2 bottom-6 -translate-x-1/2 z-10 m-0 pointer-events-none whitespace-nowrap rounded-[2px] bg-[#121411] border border-[#86c2a2] px-4 py-2 text-sm text-[#f6f5f1]">Loading the desktop…</p>
     </div>
   </div>
-  <p class="hidden lg:block text-sm text-muted mt-3 mb-0">Downloads about 3 MB when you open it, less if you have run the server above. The inventory service on this machine is down, if you want something to look into.</p>
+  <p class="hidden lg:block text-sm text-muted mt-3 mb-0">The inventory service on this machine is down, if you want something to look into.</p>
 
   <figure class="lg:hidden m-0">
     <video controls muted loop playsinline preload="none" width="1280" height="800" poster="/media/desktop.webp" class="w-full h-auto border border-line rounded-[3px]">
@@ -34,6 +44,8 @@
 </section>
 
 <style is:global>
+  [data-os] [data-filled].window-frame { display: flex; }
+  [data-os] [data-filled] .showcase-stage { flex: 1; aspect-ratio: auto; max-height: none; }
   @media (scripting: none) {
     [data-os] .demo-js { display: none; }
   }

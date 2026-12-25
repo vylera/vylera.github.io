@@ -1,6 +1,7 @@
 // Drives the demo section: loads the engine on the first Start, then passes keys to it and shows what it says.
 import '@xterm/xterm/css/xterm.css';
 import type { Terminal } from '@xterm/xterm';
+import { fullScreen } from './fullscreen';
 
 interface Engine {
   Start(id: string, seed: number, columns: number, rows: number): string;
@@ -97,14 +98,18 @@ function bind(root: HTMLElement) {
     const id = choices.find((c) => c.checked)!.value;
     const first = lab.hidden;
     busy = true;
-    for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
+    for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
       control.disabled = true;
     status.textContent = server ? '' : 'Loading the server…';
+    // The row above is out of sight at full screen, so the cover says it too.
+    const say = $('[data-say]');
+    if (!server) say.textContent = 'Loading the server…';
     try {
       server = await load((done, total) => (status.textContent = `Loading the server… ${Math.round((100 * done) / total)}%`));
       if (!root.isConnected) return;
       intro.hidden = true;
       lab.hidden = false;
+      start.textContent = 'Start over';
       await openTerminal();
       if (!root.isConnected || !terminal) return;
       const problem = JSON.parse(server.Start(id, Math.floor(Math.random() * 1_000_000), terminal!.cols, terminal!.rows)) as Problem;
@@ -123,10 +128,12 @@ function bind(root: HTMLElement) {
       console.error(error);
       intro.hidden = false;
       lab.hidden = true;
+      start.textContent = 'Start the server';
       status.textContent = 'The demo could not be started. Reload the page to try again, or download the app.';
     } finally {
       busy = false;
-    for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
+      say.textContent = 'Start the server';
+    for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
       control.disabled = false;
     }
   }
@@ -191,6 +198,12 @@ function bind(root: HTMLElement) {
   }
 
   start.addEventListener('click', begin);
+  intro.addEventListener('click', begin);
+  fullScreen($('[data-box]'), root.querySelectorAll<HTMLButtonElement>('[data-full]'));
+  // Full screen above the picture starts the server too.
+  $('[data-full][data-row]').addEventListener('click', () => {
+    if (lab.hidden) begin();
+  });
   $('[data-restart]').addEventListener('click', begin);
   for (const choice of choices)
     choice.addEventListener('change', () => {

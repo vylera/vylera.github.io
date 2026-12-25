@@ -1,5 +1,6 @@
 ---
 // One small piece of the data center to work by hand. A still picture until the visitor starts it.
+import LabsPlaySign from './LabsPlaySign.astro';
 ---
 
 <section id="hands" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-drive>
@@ -11,17 +12,25 @@
     </p>
   </div>
 
-  <div class="window-frame">
+  <div class="demo-js flex flex-wrap items-center gap-3 mb-4">
+    <button type="button" data-start class="btn-primary cursor-pointer">Try it</button>
+    <button type="button" data-full data-row class="btn-secondary cursor-pointer">Full screen</button>
+  </div>
+
+  <div data-box class="window-frame">
     <div class="window-frame-bar gap-3">
       <span class="truncate">FILES · 8 drives</span>
-      <button type="button" data-restart hidden class="shrink-0 text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Start over</button>
+      <span data-tools hidden class="flex gap-4 shrink-0">
+        <button type="button" data-full class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Full screen</button>
+        <button type="button" data-restart class="text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Start over</button>
+      </span>
     </div>
-    <div class="relative bg-[#121411] h-[22rem] sm:h-[30rem]">
+    <div class="showcase-stage relative bg-[#121411] h-[22rem] sm:h-[30rem]">
       <img data-still src="/media/drive-swap.webp" width="1600" height="700" loading="lazy" decoding="async"
         alt="A server on a workbench with a red light on one drive, and a spare drive in front of it."
         class="absolute inset-0 w-full h-full object-cover" />
       <canvas data-canvas hidden class="absolute inset-0 w-full h-full touch-pan-y select-none" aria-label="The server on the bench. The buttons below do the same as tapping a drive." role="img"></canvas>
-      <button type="button" data-start class="btn-primary demo-js absolute left-1/2 bottom-6 -translate-x-1/2 whitespace-nowrap cursor-pointer">Try it</button>
+      <button type="button" data-cover tabindex="-1" aria-hidden="true" class="demo-js group absolute inset-0 w-full flex items-end justify-center pb-6 cursor-pointer"><LabsPlaySign><span data-say>Try it</span></LabsPlaySign></button>
     </div>
     <div data-controls hidden class="bg-[#121411] border-t border-[#2a2f28] p-3">
       <p data-message role="status" class="text-sm text-[#e8e6dd] min-h-10 mb-3"></p>
@@ -38,6 +47,7 @@
 </section>
 
 <style is:global>
+  [data-drive] [data-filled] .showcase-stage { flex: 1; height: auto; min-height: 0; }
   [data-drive] .drive-key {
     min-width: 2.75rem;
     min-height: 2.5rem;

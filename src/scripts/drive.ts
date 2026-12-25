@@ -1,5 +1,6 @@
 // The drive swap section: the 3D code is fetched on the first "Try it", never before.
 import type { State } from '../showcase/driveScene';
+import { fullScreen } from './fullscreen';
 
 const WORDS: Record<string, string> = { ok: 'working', failed: 'red light', busy: 'rebuilding', empty: 'empty', out: 'pulled out' };
 
@@ -8,7 +9,10 @@ function bind(root: HTMLElement) {
   const still = $<HTMLImageElement>('[data-still]');
   const canvas = $<HTMLCanvasElement>('[data-canvas]');
   const start = $<HTMLButtonElement>('[data-start]');
-  const restart = $<HTMLButtonElement>('[data-restart]');
+  const tools = $<HTMLElement>('[data-tools]');
+  const cover = $<HTMLButtonElement>('[data-cover]');
+  const rowFull = $<HTMLButtonElement>('[data-full][data-row]');
+  fullScreen($<HTMLElement>('[data-box]'), root.querySelectorAll<HTMLButtonElement>('[data-full]'));
   const controls = $<HTMLElement>('[data-controls]');
   const message = $<HTMLElement>('[data-message]');
   const note = $<HTMLElement>('[data-note]');
@@ -34,8 +38,9 @@ function bind(root: HTMLElement) {
 
   // A canvas keeps a lost context for good, so starting over takes a new one.
   async function open() {
-    start.disabled = true;
+    start.disabled = cover.disabled = true;
     start.textContent = 'Loading…';
+    $('[data-say]').textContent = 'Loading…';
     try {
       const { driveScene } = await import('../showcase/driveScene');
       await document.fonts.load('700 52px "Source Sans 3 Variable"').catch(() => {});
@@ -44,25 +49,32 @@ function bind(root: HTMLElement) {
       fresh.hidden = false;
       scene = driveScene(fresh, window.matchMedia('(prefers-reduced-motion: reduce)').matches, show);
       still.hidden = true;
-      start.hidden = true;
+      start.disabled = cover.disabled = false;
+      start.textContent = 'Start over';
+      cover.hidden = true;
       controls.hidden = false;
-      restart.hidden = false;
+      tools.hidden = false;
       note.textContent = 'Tap a drive to work it, and drag to look around.';
     } catch (error) {
       console.error(error);
       root.querySelector<HTMLCanvasElement>('[data-canvas]')!.hidden = true;
-      start.hidden = true;
+      start.hidden = cover.hidden = rowFull.hidden = true;
       note.textContent = 'This browser cannot draw the 3D bench, so here is a picture of it.';
     }
   }
 
-  start.addEventListener('click', open);
-  restart.addEventListener('click', () => {
+  const restart = () => {
     close();
     const old = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
     old.replaceWith(old.cloneNode());
     open();
-  });
+  };
+  // Starts the bench only if it has not been started, for the picture and the full screen button.
+  const first = () => !scene && !start.disabled && open();
+  start.addEventListener('click', () => (scene ? restart() : open()));
+  cover.addEventListener('click', first);
+  rowFull.addEventListener('click', first);
+  $('[data-restart]').addEventListener('click', restart);
   bays.forEach((button, i) => button.addEventListener('click', () => scene?.act(i)));
   spare.addEventListener('click', () => scene?.act('spare'));
   canvas.hidden = true;

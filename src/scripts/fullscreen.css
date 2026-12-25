@@ -1,0 +1,26 @@
+/* A showcase at full screen: the browser's own, or the whole window where the browser refuses. */
+[data-filled] {
+  position: fixed !important;
+  inset: 0;
+  z-index: 100;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--bg);
+  /* An arrival animation left on the box would move it. */
+  animation: none !important;
+  transform: none !important;
+  translate: none !important;
+  opacity: 1 !important;
+}
+.window-frame[data-filled] {
+  display: flex;
+  flex-direction: column;
+}
+html:has([data-filled]) {
+  overflow: hidden;
+}

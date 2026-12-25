@@ -1,6 +1,7 @@
 ---
 // The simulated server itself, compiled to WebAssembly from the app's engine and problems (public/demo/).
 // Nothing but this page is loaded until a visitor presses Start.
+import LabsPlaySign from './LabsPlaySign.astro';
 const problems = [
   { id: 'share-new-starter', title: 'One person cannot open the team report', level: 'Easy' },
   { id: 'inventory-offline', title: 'The inventory API is down', level: 'Medium' },
@@ -28,6 +29,14 @@ const keys = [
 
   <noscript><p class="margin-note">The demo needs JavaScript.</p></noscript>
 
+  <div class="demo-js flex flex-wrap items-center gap-3 mb-5">
+    <button type="button" data-start class="btn-primary cursor-pointer">Start the server</button>
+    <button type="button" data-full data-row class="btn-secondary cursor-pointer">Full screen</button>
+    <p data-status role="status" class="text-sm text-ink m-0 empty:hidden"></p>
+  </div>
+
+  <div data-box>
+  <button type="button" data-full class="demo-leave btn-secondary cursor-pointer text-sm py-1.5 px-3">Full screen</button>
   <fieldset class="border-0 p-0 m-0 mb-5 demo-js">
     <legend class="label mb-2">Pick a problem</legend>
     <div class="grid grid-cols-1 sm:grid-cols-3 border border-line rounded-[3px] divide-y sm:divide-y-0 sm:divide-x divide-line">
@@ -43,11 +52,10 @@ const keys = [
     </div>
   </fieldset>
 
-  <div data-intro class="demo-js border border-line border-t-4 border-t-accent rounded-[3px] bg-surface p-6 sm:p-8">
-    <button type="button" data-start class="btn-primary cursor-pointer">Start the server</button>
-    <p class="text-sm text-muted mt-3 mb-0">Downloads about 2.5 MB, only when you press Start.</p>
-    <p data-status role="status" class="text-sm text-ink mt-3 mb-0 empty:hidden"></p>
-  </div>
+  <button type="button" data-intro data-cover tabindex="-1" aria-hidden="true" class="demo-js group relative block w-full h-56 sm:h-72 border border-line rounded-[3px] bg-[#121411] p-4 cursor-pointer">
+    <span class="absolute left-4 top-4 font-mono text-sm text-[#8fcb8c]">student@veyra-sim:~$</span>
+    <span class="absolute inset-0 flex items-center justify-center"><LabsPlaySign><span data-say>Start the server</span></LabsPlaySign></span>
+  </button>
 
   <div data-lab hidden class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <aside class="lg:col-span-4 lg:order-2 border border-line border-t-4 border-t-accent rounded-[3px] bg-surface p-5">
@@ -91,9 +99,14 @@ const keys = [
 
     <div data-result hidden class="lg:col-span-12 lg:order-3 border border-line border-t-4 border-t-accent rounded-[3px] bg-surface p-5 sm:p-6"></div>
   </div>
+  </div>
 </section>
 
 <style is:global>
+  [data-demo] .demo-leave { display: none; }
+  [data-demo] [data-filled] { overflow: auto; padding: 1rem clamp(0.75rem, 3vw, 2.5rem) !important; }
+  [data-demo] [data-filled] .demo-leave { display: flex; margin: 0 0 0.75rem auto; }
+  [data-demo] [data-filled] [data-terminal] { height: max(20rem, calc(100vh - 22rem)); }
   [data-demo] .demo-key {
     min-width: 2.75rem;
     min-height: 2.25rem;
