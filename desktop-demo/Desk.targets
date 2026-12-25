@@ -1,0 +1,6 @@
+<Project>
+  <!-- Adds the desktop's answers to the app's browser demo, without touching the app. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'VeyraLabs.Demo'">
+    <Compile Include="$(MSBuildThisFileDirectory)Desk.cs" Link="Desk.cs" />
+  </ItemGroup>
+</Project>
