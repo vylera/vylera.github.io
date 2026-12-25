@@ -1,5 +1,5 @@
 ---
-import LabVideo from '../LabVideo.astro';
+import LabsPlaces from './LabsPlaces.astro';
 
 const items = [
   ['Walk in and fix it', 'A Linux office, a clinic, a warehouse, a security room, a hosting hall and a Rocky Linux basement, in first person.'],
@@ -15,9 +15,7 @@ const items = [
   <p class="label text-accent mb-3">New in 0.5</p>
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Six places you can walk into.</h2>
 
-  <div class="mb-12 reveal">
-    <LabVideo title="Veyra Labs — the places" name="veyralabs-walk" wide label="A walk through the places in Veyra Labs: a warehouse board turns from red to green, a clinic, a security room that turns red, server rooms and an office." />
-  </div>
+  <LabsPlaces />
 
   <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0">
     {items.map(([title, text]) => (

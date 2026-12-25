@@ -1,0 +1,71 @@
+---
+// The six places, each as a picture taken all the way around from one spot. Without JavaScript they are a plain
+// gallery of stills. With it, one is shown at a time and can be turned by dragging or with the arrow keys.
+const places = [
+  ['office', 'Office', 'Wren House Operations Room', 'Ubuntu servers with tickets to work.'],
+  ['clinic', 'Clinic', 'The clinic', 'Windows Server. Read the room, then fix it at the server.'],
+  ['warehouse', 'Warehouse', 'The warehouse', 'Patch leads and a switch console on a warehouse network.'],
+  ['security', 'Security room', 'The security room', 'Logs, firewall, accounts, doors and cameras.'],
+  ['hall', 'Hosting hall', 'Tidewater Colocation', 'A hall of Ubuntu servers, with a parts store.'],
+  ['basement', 'Basement', 'Wren House Lower Ground', 'A small server room running Rocky Linux.'],
+];
+---
+
+<div data-places class="mb-12">
+  <div class="places-js flex flex-wrap items-center gap-2 mb-4">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Pick a place">
+      {places.map(([id, short], i) => (
+        <button type="button" data-pick={id} aria-pressed={i === 0 ? 'true' : 'false'} class="places-key">{short}</button>
+      ))}
+    </div>
+    <button type="button" data-full data-row class="btn-secondary cursor-pointer sm:ml-auto">Full screen</button>
+  </div>
+
+  <div data-box class="places-box window-frame">
+    <div class="places-js window-frame-bar gap-3">
+      <span data-name class="truncate">{places[0][2]}</span>
+      <button type="button" data-full class="shrink-0 text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Full screen</button>
+    </div>
+    <div data-stage class="places-stage" tabindex="0" role="application" aria-label="Look around the place with the arrow keys">
+      {places.map(([id, , name, line], i) => (
+        <figure data-place={id} data-name={name} data-line={line} data-on={i === 0 ? '' : undefined} class="m-0">
+          <img src={`/media/places/${id}-still.webp`} width="1280" height="720" loading="lazy" decoding="async" draggable="false" alt={`${name}: ${line}`} />
+          <figcaption class="p-3 text-sm text-muted"><span class="font-semibold text-ink">{name}.</span> {line}</figcaption>
+        </figure>
+      ))}
+      <span data-hint class="places-js places-hint">Drag to look around</span>
+    </div>
+  </div>
+  <p data-line class="places-js text-muted mt-3 mb-0">{places[0][3]}</p>
+</div>
+
+<style is:global>
+  [data-places] .places-stage { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); background: var(--surface); }
+  [data-places] img { display: block; width: 100%; height: auto; }
+  [data-places] .places-hint { display: none; }
+  @media (scripting: none) {
+    [data-places] .places-js { display: none; }
+  }
+  @media (scripting: enabled) {
+    [data-places] .places-stage { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #121411; touch-action: pan-y; cursor: grab; user-select: none; }
+    @media (min-width: 640px) {
+      [data-places] .places-stage { aspect-ratio: 16 / 9; }
+    }
+    [data-places] .places-stage:active { cursor: grabbing; }
+    [data-places] figure { display: none; position: absolute; inset: 0; }
+    [data-places] figure[data-on] { display: block; }
+    [data-places] figure img { width: 100%; height: 100%; object-fit: cover; }
+    [data-places] figcaption { display: none; }
+    [data-places] .places-hint { display: block; position: absolute; left: 50%; bottom: 0.75rem; translate: -50% 0; z-index: 2; pointer-events: none; white-space: nowrap; border: 1px solid #86c2a2; border-radius: 2px; background: #121411; color: #f6f5f1; padding: 0.35rem 0.8rem; font-size: 0.875rem; }
+    [data-places] .places-hint[hidden] { display: none; }
+  }
+  [data-places] .places-key { min-height: 2.5rem; padding: 0.25rem 0.9rem; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); color: var(--ink); font-size: 0.875rem; cursor: pointer; }
+  [data-places] .places-key:hover { border-color: var(--accent); }
+  [data-places] .places-key[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  [data-places] [data-filled] .places-stage { flex: 1; aspect-ratio: auto; min-height: 0; }
+  [data-places] .places-view { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<script>
+  import '../../scripts/places';
+</script>
