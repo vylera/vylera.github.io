@@ -1,46 +1,10 @@
 ---
-// The promo video has sound, so it never starts by itself and nothing but the poster loads until Play is pressed.
-const src = '/media/veyralabs-promo.mp4';
-const poster = '/media/veyralabs-promo.jpg';
+// The tour video is off the site while its playback is being fixed. A still stands in.
 ---
 
 <figure class="m-0">
-  <div class="promo window-frame">
-    <a href={src} data-promo data-astro-reload data-poster={poster} class="promo-start" aria-label="Play the Veyra Labs video, with sound">
-      <img src={poster} alt="" width="1280" height="720" class="w-full h-auto block aspect-video" />
-      <span class="promo-play" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-      </span>
-    </a>
+  <div class="window-frame">
+    <img src="/media/veyralabs-promo.jpg" alt="The opening of the Veyra Labs tour: a server hall." width="1280" height="720" class="w-full h-auto block aspect-video" />
   </div>
-  <figcaption class="text-xs text-muted mt-2.5">A short tour of Veyra Labs, recorded in version 0.5.0. It plays with music.</figcaption>
+  <figcaption class="text-xs text-muted mt-2.5">The tour video is being remade and will be back soon.</figcaption>
 </figure>
-
-<style>
-  .promo-start { display: block; position: relative; background: #121411; }
-  .promo-play {
-    position: absolute; inset: auto 0 9% 0; margin: 0 auto; width: clamp(3rem, 12%, 4.5rem); aspect-ratio: 1; border-radius: 9999px;
-    display: grid; place-items: center; background: rgb(18 20 17 / 0.85); color: #86c2a2; border: 2px solid #86c2a2;
-    transition: transform 0.2s ease;
-  }
-  .promo-start:hover .promo-play, .promo-start:focus-visible .promo-play { transform: scale(1.08); }
-  @media (prefers-reduced-motion: reduce) { .promo-play { transition: none; } }
-</style>
-
-<script>
-  document.addEventListener('click', (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('[data-promo]');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    const video = document.createElement('video');
-    video.src = link.getAttribute('href')!;
-    video.poster = link.dataset.poster!;
-    video.controls = true;
-    video.playsInline = true;
-    video.className = 'w-full h-auto block aspect-video bg-[#121411]';
-    video.setAttribute('aria-label', 'Veyra Labs promotional video');
-    link.replaceWith(video);
-    video.focus();
-    video.play().catch(() => {});
-  });
-</script>
