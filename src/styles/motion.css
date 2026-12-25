@@ -1,0 +1,91 @@
+/*
+  How the site moves. Things set themselves into place like lines on a page: they rise a little, rules are drawn
+  from the left, and nothing follows the pointer. Only opacity and transform change, and everything here is off
+  when the visitor asks for reduced motion. Scroll arrivals are started by scripts/motion.ts.
+*/
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rule-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rule-pass { from { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
+@keyframes mark-set { from { transform: scale(0); } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The top of a page: label, headline, then what follows it, one after another. */
+  main :has(+ h1),
+  main h1,
+  main h1 ~ * { animation: arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  main h1 { animation-delay: 60ms; }
+  main h1 + * { animation-delay: 130ms; }
+  main h1 + * + * { animation-delay: 200ms; }
+  main h1 + * + * + * { animation-delay: 260ms; }
+  main h1 + * + * + * ~ * { animation-delay: 320ms; }
+  /* The picture or video beside the headline. */
+  main div:has(> h1) + div { animation: arrive 800ms 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+  /* Lower down, things arrive as they are reached. */
+  [data-rise=''] { opacity: 0; }
+  [data-rise='in'] { animation: arrive 640ms var(--delay, 0ms) cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+  /* The line between two sections is drawn once, in the accent colour, and settles back. */
+  [data-line] { position: relative; }
+  [data-line='in']::after {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left;
+    animation: rule-pass 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    pointer-events: none;
+  }
+
+  /* Accent rules above a column are drawn from the left. */
+  [data-rise].border-t-2.border-accent { position: relative; border-top-color: transparent; }
+  [data-rise].border-t-2.border-accent::before {
+    content: '';
+    position: absolute;
+    inset: -2px 0 auto;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  [data-rise='in'].border-t-2.border-accent::before { animation: rule-grow 640ms var(--delay, 0ms) cubic-bezier(0.65, 0, 0.35, 1) both; }
+
+  /* A timeline entry sets its square marker, then its steps come one after another. */
+  [data-rise='in'] > span.absolute[aria-hidden] { animation: mark-set 320ms calc(var(--delay, 0ms) + 200ms) cubic-bezier(0.34, 1.4, 0.64, 1) backwards; }
+  [data-rise=''] [role='img'] > * { opacity: 0; }
+  [data-rise='in'] [role='img'] > * { animation: arrive 420ms calc(var(--delay, 0ms) + 200ms) ease-out backwards; }
+  [data-rise='in'] [role='img'] > :nth-child(n + 2) { animation-delay: calc(var(--delay, 0ms) + 290ms); }
+  [data-rise='in'] [role='img'] > :nth-child(n + 4) { animation-delay: calc(var(--delay, 0ms) + 380ms); }
+  [data-rise='in'] [role='img'] > :nth-child(n + 6) { animation-delay: calc(var(--delay, 0ms) + 470ms); }
+
+  /* Things that open. */
+  .ai-panel:not([hidden]) { animation: arrive 360ms ease-out backwards; }
+  #mobile-nav:not(.hidden) > a { animation: arrive 240ms ease-out backwards; }
+  #mobile-nav > a:nth-child(2) { animation-delay: 30ms; }
+  #mobile-nav > a:nth-child(3) { animation-delay: 60ms; }
+  #mobile-nav > a:nth-child(4) { animation-delay: 90ms; }
+  #mobile-nav > a:nth-child(n + 5) { animation-delay: 120ms; }
+  .quick-menu[open] { animation: arrive 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .quick-menu[open]::backdrop { animation: fade-in 220ms ease-out; }
+  details[open] > :not(summary) > li { animation: arrive 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  details[open] > :not(summary) > li:nth-child(2) { animation-delay: 60ms; }
+  details[open] > :not(summary) > li:nth-child(3) { animation-delay: 120ms; }
+  details[open] > :not(summary) > li:nth-child(n + 4) { animation-delay: 180ms; }
+
+  /* The arrow on a link or button leans the way it points. */
+  :is(.btn-primary, .btn-secondary, main a) > span[aria-hidden='true']:last-child:not(.promo-play) {
+    display: inline-block;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.btn-primary, .btn-secondary, main a):is(:hover, :focus-visible) > span[aria-hidden='true']:last-child:not(.promo-play) {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

@@ -2,6 +2,7 @@
 @import "@fontsource-variable/source-sans-3";
 @import "@fontsource-variable/source-serif-4";
 @import "@fontsource-variable/jetbrains-mono";
+@import "./motion.css";
 
 @theme inline {
   --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, sans-serif;
@@ -233,16 +234,6 @@
   .tk-option { color: #c9b0ee; }
   .tk-path { color: #8ecae6; }
 
-  .reveal {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 420ms ease-out, transform 420ms ease-out;
-  }
-
-  .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @layer base {
@@ -253,10 +244,6 @@
 
 /* Without JavaScript nothing may stay hidden, and the phone menu is simply open. */
 @media (scripting: none) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
   [data-lab-video] video,
   [data-play],
   [data-full],
@@ -280,11 +267,6 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
