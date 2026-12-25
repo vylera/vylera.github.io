@@ -89,6 +89,7 @@ const body = (s: Snippet) => `<span class="tp-code">${paint(s.code)}</span>`;
     background: #86c2a2;
     animation: tp-blink 1s steps(2, jump-none) infinite;
   }
+  [data-offscreen] .tp-caret { animation-play-state: paused; }
   @keyframes tp-blink { to { opacity: 0; } }
 </style>
 

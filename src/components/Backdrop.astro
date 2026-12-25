@@ -29,6 +29,7 @@
   const SCALE = 1.7; // pattern size: larger numbers give smaller folds
   const RESOLUTION = 0.5; // canvas pixels per CSS pixel
   const MAX_FPS = 30;
+  const CALM_FPS = 10; // lower down, where the surface is too faint to show the difference
   // Contrast at the top of the page, around the page color; 1 is the full effect. Dark shades need more to show.
   const HERO_LIGHT = 0.2;
   const HERO_DARK = 0.4;
@@ -105,6 +106,10 @@ void main(){
     // How far the page is scrolled, in canvas heights.
     const scrolled = () => window.scrollY / (host.clientHeight || window.innerHeight);
 
+    // True once the whole screen is past the melt and only the faint texture is left.
+    const faint = () => scrolled() >= FADE_TO;
+    let scrolledAt = 0;
+
     const draw = () => {
       gl.uniform2f(r, canvas.width, canvas.height);
       gl.uniform1f(t, time * SPEED);
@@ -114,8 +119,10 @@ void main(){
     };
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
-      // The margin keeps an ordinary 60 Hz screen at exactly MAX_FPS.
-      if (now - last < 1000 / MAX_FPS - 2) return;
+      // While the page moves, the faint part keeps the full rate too.
+      const fps = faint() && now - scrolledAt > 200 ? CALM_FPS : MAX_FPS;
+      // The margin keeps an ordinary 60 Hz screen at exactly that rate.
+      if (now - last < 1000 / fps - 2) return;
       // Lower down the page the surface also moves more slowly.
       time += Math.min((now - last) / 1000, 0.1) * (1 - 0.6 * Math.min(scrolled(), 1));
       last = now;
@@ -136,8 +143,12 @@ void main(){
       gl.viewport(0, 0, canvas.width, canvas.height);
       draw();
     }).observe(host);
-    // Redraw as the page moves, so the surface never lags behind the content.
-    window.addEventListener('scroll', () => draw(), { passive: true });
+    // Redraw as the page moves, so the surface never lags behind the content. Lower down it is too faint for that to
+    // show, and the next frame is soon enough; without motion there is no next frame.
+    window.addEventListener('scroll', () => {
+      scrolledAt = performance.now();
+      if (motion.matches || !faint()) draw();
+    }, { passive: true });
     // The page element is replaced on navigation, but the root element and this canvas stay.
     new MutationObserver(update).observe(document.documentElement, { attributeFilter: ['data-theme'] });
     document.addEventListener('visibilitychange', update);

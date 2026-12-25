@@ -27,6 +27,8 @@ export function loopWhileVisible(root: HTMLElement, tick: () => number) {
   const seen = new IntersectionObserver(
     ([entry]) => {
       inView = entry.isIntersecting;
+      // Lets styles rest their own animations too.
+      root.toggleAttribute('data-offscreen', !inView);
       run();
     },
     { threshold: 0.3 },
