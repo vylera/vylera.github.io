@@ -1,15 +1,17 @@
 ---
 const items = [
-  ['Rocky Linux', 'Its own system on your own VM, with problems, lessons and questions on SELinux, firewalld, dnf and LVM.'],
-  ['Guided projects', 'Five new Linux builds: close a leaver\'s access, harden a server, run a site with backups, recover a site, and make a service restart itself.'],
-  ['Rooms and more practice', 'One topic at a time, with its lessons, a problem for each and questions to finish. 30 more lessons and many more questions.'],
-  ['Update notices', 'If you turn it on, Veyra Labs says when a new version is out and makes security fixes stand out. It never downloads or installs anything.'],
+  ['Walk in and fix it', 'A Linux office, a clinic, a warehouse, a security room, a hosting hall and a Rocky Linux basement, in first person.'],
+  ['Work with your hands', 'Plug in cables, configure switches and firewalls, swap a failed drive and talk to the people there.'],
+  ['Actions have consequences', 'In the security room time moves on. Weak spots can be used, and a report explains what happened.'],
+  ['A better practice server', 'Many more commands behave as on Ubuntu, and the terminal can show what Tab would fill in.'],
+  ['A desktop when you want one', 'Work on a simulated Linux server with windows, or stay in the terminal.'],
+  ['Settings in one place', 'Search, reset, export and import every setting, or ask your AI model to change one.'],
 ];
 ---
 
 <section id="new" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
-  <p class="label text-accent mb-3">New in 0.4</p>
-  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Now on Rocky Linux, with projects to build.</h2>
+  <p class="label text-accent mb-3">New in 0.5</p>
+  <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Six places you can walk into.</h2>
 
   <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0">
     {items.map(([title, text]) => (
@@ -19,4 +21,6 @@ const items = [
       </li>
     ))}
   </ul>
+
+  <p class="text-sm text-muted mt-8">The 3D places are simulations with simplified networks. Two jobs in the basement need your own Rocky Linux VM.</p>
 </section>
