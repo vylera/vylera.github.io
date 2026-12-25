@@ -1,0 +1,63 @@
+---
+// One small piece of the data center to work by hand. A still picture until the visitor starts it.
+---
+
+<section id="hands" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-drive>
+  <div class="max-w-3xl mb-8">
+    <p class="label text-accent mb-3">Work with your hands</p>
+    <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink mb-4">Change a dead drive.</h2>
+    <p class="font-serif text-lg text-muted leading-relaxed">
+      A file server has lost a drive and a spare is on the bench. The server and its lights come from the app's data center.
+    </p>
+  </div>
+
+  <div class="window-frame">
+    <div class="window-frame-bar gap-3">
+      <span class="truncate">FILES · 8 drives</span>
+      <button type="button" data-restart hidden class="shrink-0 text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Start over</button>
+    </div>
+    <div class="relative bg-[#121411] h-[22rem] sm:h-[30rem]">
+      <img data-still src="/media/drive-swap.webp" width="1600" height="700" loading="lazy" decoding="async"
+        alt="A server on a workbench with a red light on one drive, and a spare drive in front of it."
+        class="absolute inset-0 w-full h-full object-cover" />
+      <canvas data-canvas hidden class="absolute inset-0 w-full h-full touch-pan-y select-none" aria-label="The server on the bench. The buttons below do the same as tapping a drive." role="img"></canvas>
+      <button type="button" data-start class="btn-primary demo-js absolute left-1/2 bottom-6 -translate-x-1/2 whitespace-nowrap cursor-pointer">Try it</button>
+    </div>
+    <div data-controls hidden class="bg-[#121411] border-t border-[#2a2f28] p-3">
+      <p data-message role="status" class="text-sm text-[#e8e6dd] min-h-10 mb-3"></p>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto" role="group" aria-label="Drive bays">
+          {Array.from({ length: 8 }, (_, i) => <button type="button" data-bay={i} class="drive-key">{i + 1}</button>)}
+        </div>
+        <button type="button" data-spare class="drive-key w-full sm:w-auto sm:self-stretch sm:ml-2">Fit the spare</button>
+      </div>
+    </div>
+  </div>
+  <p data-note role="status" class="text-sm text-muted mt-3 mb-0 empty:hidden"></p>
+  <noscript><p class="text-sm text-muted mt-3 mb-0">The picture needs JavaScript to become something you can work.</p></noscript>
+</section>
+
+<style is:global>
+  [data-drive] .drive-key {
+    min-width: 2.75rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.8rem;
+    border: 1px solid #3d433b;
+    border-radius: 2px;
+    color: #cfd3c9;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  [data-drive] .drive-key:hover { border-color: #86c2a2; color: #f6f5f1; }
+  [data-drive] .drive-key[data-state='failed'] { border-color: #ff5a48; color: #ff8a7d; }
+  [data-drive] .drive-key[data-state='busy'] { border-color: #efa53a; color: #efa53a; }
+  [data-drive] .drive-key[data-state='empty'], [data-drive] .drive-key[data-state='out'] { border-style: dashed; }
+  @media (scripting: none) {
+    [data-drive] .demo-js { display: none; }
+  }
+</style>
+
+<script>
+  import '../../scripts/drive';
+</script>
