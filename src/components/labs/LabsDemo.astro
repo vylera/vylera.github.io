@@ -1,0 +1,122 @@
+---
+// The simulated server itself, compiled to WebAssembly from the app's engine and problems (public/demo/).
+// Nothing but this page is loaded until a visitor presses Start.
+const problems = [
+  { id: 'share-new-starter', title: 'One person cannot open the team report', level: 'Easy' },
+  { id: 'inventory-offline', title: 'The inventory API is down', level: 'Medium' },
+  { id: 'report-silent-failure', title: 'Failed, and the journal will not say why', level: 'Hard' },
+];
+const keys = [
+  { label: 'Tab', send: '\t', name: 'Complete the word' },
+  { label: '↑', send: '\x1b[A', name: 'Up: previous command' },
+  { label: '↓', send: '\x1b[B', name: 'Down: next command' },
+  { label: 'Enter', send: '\r', name: 'Enter' },
+  { label: 'Ctrl+C', send: '\x03', name: 'Control C: cancel the line' },
+  { label: 'Ctrl+O', send: '\x0f', name: 'Control O: save in nano' },
+  { label: 'Ctrl+X', send: '\x18', name: 'Control X: leave nano' },
+];
+---
+
+<section id="fix" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-demo>
+  <div class="max-w-3xl mb-8">
+    <p class="label text-accent mb-3">Fix it yourself</p>
+    <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink mb-4">This server is broken. Your turn.</h2>
+    <p class="font-serif text-lg text-muted leading-relaxed">
+      The app's simulated server, its problems and its checks, running in your browser. Nothing to install, and nothing you type is sent anywhere.
+    </p>
+  </div>
+
+  <noscript><p class="margin-note">The demo needs JavaScript.</p></noscript>
+
+  <fieldset class="border-0 p-0 m-0 mb-5 demo-js">
+    <legend class="label mb-2">Pick a problem</legend>
+    <div class="grid grid-cols-1 sm:grid-cols-3 border border-line rounded-[3px] divide-y sm:divide-y-0 sm:divide-x divide-line">
+      {problems.map((p, i) => (
+        <label class="flex items-start gap-3 p-3.5 cursor-pointer has-[:checked]:bg-sunk">
+          <input type="radio" name="demo-problem" value={p.id} checked={i === 0} class="mt-1 accent-(--accent)" />
+          <span class="min-w-0">
+            <span class="block font-semibold text-ink leading-snug">{p.title}</span>
+            <span class="text-xs text-muted">{p.level}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div data-intro class="demo-js border border-line border-t-4 border-t-accent rounded-[3px] bg-surface p-6 sm:p-8">
+    <button type="button" data-start class="btn-primary cursor-pointer">Start the server</button>
+    <p class="text-sm text-muted mt-3 mb-0">Downloads about 2.5 MB, only when you press Start.</p>
+    <p data-status role="status" class="text-sm text-ink mt-3 mb-0 empty:hidden"></p>
+  </div>
+
+  <div data-lab hidden class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <aside class="lg:col-span-4 lg:order-2 border border-line border-t-4 border-t-accent rounded-[3px] bg-surface p-5">
+      <p class="label mb-2">The ticket</p>
+      <h3 data-title tabindex="-1" class="font-serif text-xl text-ink mb-2"></h3>
+      <p data-ticket class="text-sm text-muted leading-relaxed mb-4 break-words"></p>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button type="button" data-hint class="btn-secondary cursor-pointer text-sm py-1.5 px-3">Get a hint</button>
+        <button type="button" data-submit class="btn-primary max-lg:hidden cursor-pointer text-sm py-1.5 px-3">Check my fix</button>
+      </div>
+      <p class="text-xs text-muted mb-0">A hint costs 10 points, as in the app. Type <code>help</code> to see the commands.</p>
+      <ol data-hints aria-live="polite" class="list-decimal pl-5 mt-3 mb-0 text-sm text-ink space-y-2 empty:mt-0 break-words"></ol>
+    </aside>
+
+    <div class="lg:col-span-8 lg:order-1 min-w-0">
+      <div class="window-frame">
+        <div class="window-frame-bar gap-3">
+          <span class="truncate">student@veyra-sim · simulated</span>
+          <button type="button" data-restart class="shrink-0 text-xs text-muted hover:text-ink underline underline-offset-2 cursor-pointer">Start over</button>
+        </div>
+        <div class="bg-[#121411] p-2 sm:p-3 focus-within:shadow-[inset_0_0_0_2px_#86c2a2]">
+          <div data-terminal data-lenis-prevent class="h-80 sm:h-112"></div>
+        </div>
+        <div class="bg-[#121411] border-t border-[#2a2f28] p-2 flex flex-wrap gap-1.5" role="group" aria-label="Terminal keys">
+          {keys.map((k) => (
+            <button type="button" data-key={k.send} aria-label={k.name} class="demo-key">{k.label}</button>
+          ))}
+        </div>
+        <div class="lg:hidden bg-[#121411] border-t border-[#2a2f28] p-2">
+          <button type="button" data-submit class="btn-primary w-full cursor-pointer text-sm py-2">Check my fix</button>
+        </div>
+        <form data-form autocomplete="off" class="demo-line bg-[#121411] border-t border-[#2a2f28] p-2 gap-2">
+          <label for="demo-input" class="sr-only">Command</label>
+          <input id="demo-input" data-input type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send" placeholder="Type a command"
+            class="flex-1 min-w-0 bg-[#1c1f1b] border border-[#3d433b] rounded-[2px] px-2.5 py-2 font-mono text-base text-[#f6f5f1]" />
+          <button type="submit" class="demo-key">Send</button>
+        </form>
+      </div>
+      <p class="demo-keyboard text-xs text-muted mt-2">Tab completes words. Press Shift+Tab to leave the terminal.</p>
+    </div>
+
+    <div data-result hidden class="lg:col-span-12 lg:order-3 border border-line border-t-4 border-t-accent rounded-[3px] bg-surface p-5 sm:p-6"></div>
+  </div>
+</section>
+
+<style is:global>
+  [data-demo] .demo-key {
+    min-width: 2.75rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid #3d433b;
+    border-radius: 2px;
+    color: #cfd3c9;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  [data-demo] .demo-key:hover { border-color: #86c2a2; color: #f6f5f1; }
+  /* A phone's keyboard is unreliable inside a terminal, so touch screens type in a field below it. */
+  [data-demo] .demo-line { display: none; }
+  @media (pointer: coarse) {
+    [data-demo] .demo-line { display: flex; }
+    [data-demo] .demo-keyboard { display: none; }
+  }
+  @media (scripting: none) {
+    [data-demo] .demo-js { display: none; }
+  }
+</style>
+
+<script>
+  import '../../scripts/demo';
+</script>

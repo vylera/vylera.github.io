@@ -1,0 +1,2 @@
+# The demo runtime is served exactly as built: its files are checked against hashes when loaded.
+public/demo/** -text
