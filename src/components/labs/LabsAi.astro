@@ -4,7 +4,7 @@ import LabVideo from '../LabVideo.astro';
 const prompts = [
   {
     name: 'ai-hint',
-    ask: "I'm stuck. Where should I look first?",
+    ask: "I'm stuck.",
     tag: 'Lab partner',
     takeaway: 'It reads your ticket and terminal, then points you to the clue without handing you the answer.',
   },
@@ -12,7 +12,7 @@ const prompts = [
     name: 'ai-review',
     ask: 'I solved it. Why was mode 640 better than 644?',
     tag: 'After a solve',
-    takeaway: 'It explains the difference, then asks you what is at risk so the lesson sticks.',
+    takeaway: 'It explains the difference in a few lines, using what you did.',
   },
   {
     name: 'ai-alert',
@@ -46,7 +46,7 @@ const prompts = [
     <p class="label text-accent mb-3">The AI lab partner</p>
     <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink mb-5">Pick a prompt. Watch it answer.</h2>
     <p class="font-serif text-lg text-muted leading-relaxed">
-      The model runs on your own PC through LM Studio. It helps you think, but answer keys and scores never come from it. These are real recordings of the app with Gemma 4 12B; long waits are sped up and marked.
+      The model runs on your own PC through LM Studio. It helps you think, but answer keys and scores never come from it. These are real recordings of the app with Gemma 4 E4B; long waits are cut short.
     </p>
   </div>
 

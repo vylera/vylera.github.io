@@ -5,13 +5,18 @@ interface Props {
   name?: string;
   label?: string;
   loop?: boolean;
+  /** A 16:9 film of the 3D places instead of a 16:10 app screen. */
+  wide?: boolean;
 }
 const {
   title,
   name = 'veyralabs-repair',
   label = 'Recording of Veyra Labs: a failed inventory service is inspected and fixed in the terminal, then scored 100 out of 100.',
   loop = true,
+  wide = false,
 } = Astro.props;
+const height = wide ? 810 : 900;
+const shape = wide ? 'aspect-video' : 'aspect-[16/10]';
 ---
 
 <div class="window-frame" data-lab-video>
@@ -23,9 +28,9 @@ const {
     </span>
   </div>
   <video
-    class="w-full h-auto block aspect-[16/10] bg-[#121411]"
+    class={`w-full h-auto block ${shape} bg-[#121411]`}
     width="1440"
-    height="900"
+    height={height}
     muted
     loop={loop}
     playsinline
@@ -35,7 +40,7 @@ const {
   >
     <source src={`/media/${name}.mp4`} type="video/mp4" />
   </video>
-  <noscript><img class="w-full h-auto block aspect-[16/10]" width="1440" height="900" loading="lazy" src={`/media/${name}.webp`} alt={label} /></noscript>
+  <noscript><img class={`w-full h-auto block ${shape}`} width="1440" height={height} loading="lazy" src={`/media/${name}.webp`} alt={label} /></noscript>
 </div>
 
 <script>

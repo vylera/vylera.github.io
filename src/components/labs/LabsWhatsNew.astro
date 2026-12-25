@@ -1,4 +1,6 @@
 ---
+import LabVideo from '../LabVideo.astro';
+
 const items = [
   ['Walk in and fix it', 'A Linux office, a clinic, a warehouse, a security room, a hosting hall and a Rocky Linux basement, in first person.'],
   ['Work with your hands', 'Plug in cables, configure switches and firewalls, swap a failed drive and talk to the people there.'],
@@ -12,6 +14,10 @@ const items = [
 <section id="new" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 border-t border-line">
   <p class="label text-accent mb-3">New in 0.5</p>
   <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink max-w-3xl mb-10">Six places you can walk into.</h2>
+
+  <div class="mb-12 reveal">
+    <LabVideo title="Veyra Labs — the places" name="veyralabs-walk" wide label="A walk through the places in Veyra Labs: a warehouse board turns from red to green, a clinic, a security room that turns red, server rooms and an office." />
+  </div>
 
   <ul class="grid grid-cols-1 md:grid-cols-2 gap-8 list-none p-0">
     {items.map(([title, text]) => (
