@@ -85,7 +85,12 @@ function bind(root: HTMLElement) {
     const pictures = loaded.get(place);
     if (typeof pictures !== 'object') return view?.canvas.remove();
     view ??= viewer();
-    if (!view) return;
+    if (!view) {
+      hint.textContent = 'This browser can only show the still picture';
+      hint.hidden = false;
+      stage.style.cursor = 'default';
+      return;
+    }
     if (!view.canvas.isConnected) stage.append(view.canvas);
     view.draw(pictures, stage.clientWidth, stage.clientHeight, far, yaw, pitch);
   }

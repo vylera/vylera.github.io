@@ -200,6 +200,14 @@ function bind(root: HTMLElement) {
     result.scrollIntoView({ block: 'nearest' });
   }
 
+  // Without WebAssembly the download would end at 100% and nothing would happen.
+  if (typeof WebAssembly !== 'object') {
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-full]')) button.hidden = true;
+    for (const choice of choices) choice.disabled = true;
+    status.textContent = 'This browser cannot run the server. It needs WebAssembly.';
+    return;
+  }
+
   start.addEventListener('click', begin);
   intro.addEventListener('click', begin);
   fullScreen($('[data-box]'), root.querySelectorAll<HTMLButtonElement>('[data-full]'));

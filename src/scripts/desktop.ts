@@ -37,6 +37,13 @@ document.addEventListener('astro:page-load', () => {
     open.textContent = 'Open the desktop';
     open.focus({ preventScroll: true });
   };
+  // Without WebAssembly the desktop would load to 100% and stay there.
+  if (typeof WebAssembly !== 'object') {
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-open], [data-cover], [data-full]')) button.hidden = true;
+    wait.textContent = 'This browser cannot run the desktop. It needs WebAssembly.';
+    wait.hidden = false;
+    return;
+  }
   const show = () => {
     if (frame) return;
     frame = document.createElement('iframe');
