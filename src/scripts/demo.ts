@@ -276,7 +276,16 @@ function bind(root: HTMLElement) {
     hint.disabled = hints.children.length >= ladder;
   });
   root.querySelectorAll('[data-submit]').forEach((b) => b.addEventListener('click', () => server && show(JSON.parse(server.Submit()) as Result)));
-  root.querySelectorAll<HTMLButtonElement>('[data-key]').forEach((b) => b.addEventListener('click', () => send(b.dataset.key!)));
+  // These buttons leave the focus where it is, so a phone's keyboard stays open between commands.
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-key], [data-form] button'))
+    button.addEventListener('pointerdown', (e) => e.preventDefault());
+  // What is waiting in the field goes first, so Tab completes it and Enter runs it.
+  root.querySelectorAll<HTMLButtonElement>('[data-key]').forEach((b) =>
+    b.addEventListener('click', () => {
+      send(input.value + b.dataset.key!);
+      input.value = '';
+    }),
+  );
   $('[data-form]').addEventListener('submit', (e) => {
     e.preventDefault();
     // In nano the text goes into the file as typed; at the prompt it is run.
