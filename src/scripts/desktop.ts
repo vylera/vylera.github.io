@@ -11,6 +11,18 @@ document.addEventListener('astro:page-load', () => {
   const tools = $<HTMLElement>('[data-tools]');
   const box = $<HTMLElement>('[data-box]');
   const wait = $<HTMLElement>('[data-wait]');
+  // The recording's picture is fetched only where the recording is shown, and only as it comes near.
+  const video = $<HTMLVideoElement>('video');
+  const near = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      video.poster = video.dataset.poster!;
+      near.disconnect();
+    },
+    { rootMargin: '600px' },
+  );
+  near.observe(video);
+  document.addEventListener('astro:before-swap', () => near.disconnect(), { once: true });
   const full = fullScreen(box, root.querySelectorAll<HTMLButtonElement>('[data-full]'));
   let frame: HTMLIFrameElement | undefined;
   let escaped = 0;
