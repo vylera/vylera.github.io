@@ -2,6 +2,7 @@
 import '@xterm/xterm/css/xterm.css';
 import type { Terminal } from '@xterm/xterm';
 import { fullScreen } from './fullscreen';
+import { bringIntoView } from './inview';
 
 interface Engine {
   Start(id: string, seed: number, columns: number, rows: number): string;
@@ -105,7 +106,7 @@ function bind(root: HTMLElement) {
     const say = $('[data-say]');
     if (!server) say.textContent = 'Loading the server…';
     try {
-      server = await load((done, total) => (status.textContent = `Loading the server… ${Math.round((100 * done) / total)}%`));
+      server = await load((done, total) => (status.textContent = say.textContent = `Loading the server… ${Math.round((100 * done) / total)}%`));
       if (!root.isConnected) return;
       intro.hidden = true;
       lab.hidden = false;
@@ -124,6 +125,8 @@ function bind(root: HTMLElement) {
       if (!window.matchMedia('(pointer: coarse)').matches) terminal!.focus();
       else if (first) $('[data-title]').focus({ preventScroll: true });
       status.textContent = '';
+      // The ticket and the terminal start below the picker, often out of sight.
+      if (first && !$('[data-box]').hasAttribute('data-filled')) bringIntoView(lab);
     } catch (error) {
       console.error(error);
       intro.hidden = false;

@@ -1,6 +1,7 @@
 // The drive swap section: the 3D code is fetched on the first "Try it", never before.
 import type { State } from '../showcase/driveScene';
 import { fullScreen } from './fullscreen';
+import { bringIntoView } from './inview';
 
 const WORDS: Record<string, string> = { ok: 'working', failed: 'red light', busy: 'rebuilding', empty: 'empty', out: 'pulled out' };
 
@@ -29,6 +30,7 @@ function bind(root: HTMLElement) {
     });
     spare.disabled = !state.spare;
     spare.style.opacity = state.spare ? '' : '0.4';
+
   }
 
   function close() {
@@ -55,6 +57,9 @@ function bind(root: HTMLElement) {
       controls.hidden = false;
       tools.hidden = false;
       note.textContent = 'Tap a drive to work it, and drag to look around.';
+      const box = $<HTMLElement>('[data-box]');
+      // The sentence that says what to do, and the buttons, are under the picture.
+      if (!box.hasAttribute('data-filled')) bringIntoView(box);
     } catch (error) {
       console.error(error);
       root.querySelector<HTMLCanvasElement>('[data-canvas]')!.hidden = true;
