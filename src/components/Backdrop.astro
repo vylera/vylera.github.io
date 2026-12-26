@@ -139,18 +139,24 @@ void main(){
       } else if (!document.hidden) frame = requestAnimationFrame(tick);
     };
 
+    // Starts the loop again after it has rested.
+    const wake = () => {
+      if (!frame && !motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+
     new ResizeObserver(() => {
       canvas.width = Math.max(1, Math.round(host.clientWidth * RESOLUTION));
       canvas.height = Math.max(1, Math.round(host.clientHeight * RESOLUTION));
       gl.viewport(0, 0, canvas.width, canvas.height);
       draw();
+      wake();
     }).observe(host);
     // Redraw as the page moves, so the surface never lags behind the content. Lower down it is too faint for that to
     // show, and the next frame is soon enough; without motion there is no next frame.
     window.addEventListener('scroll', () => {
       scrolledAt = performance.now();
       if (motion.matches || !faint()) draw();
-      if (!frame && !motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+      wake();
     }, { passive: true });
     // The page element is replaced on navigation, but the root element and this canvas stay.
     new MutationObserver(update).observe(document.documentElement, { attributeFilter: ['data-theme'] });
