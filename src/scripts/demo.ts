@@ -23,20 +23,63 @@ const download = 'https://github.com/vylera/veyra-labs/releases/tag/v0.5.0';
 let engine: Promise<Engine> | undefined;
 
 // Whoever is showing the page now, so a download started before leaving still reports to it.
-let report = (_done: number, _total: number) => {};
+let report = (_bytes: number) => {};
+let received = 0;
+// Set when a file cannot be had. Others may still be arriving, and must not write over the message.
+let lost = false;
+
+/** A file of the server, fetched here so that progress is counted and a failure is noticed: the runtime itself
+    waits for ever for a file that never arrives. */
+async function fetched(at: string, integrity: string, failed: (why: unknown) => void, tries = 3): Promise<Response> {
+  try {
+    const response = await fetch(at, { integrity });
+    if (!response.ok || !response.body) throw new Error(`${response.status} ${at}`);
+    const reader = response.body.getReader();
+    const counted = new ReadableStream<Uint8Array>({
+      async pull(out) {
+        try {
+          const { done, value } = await reader.read();
+          if (done) return out.close();
+          received += value.byteLength;
+          if (!lost) report(received);
+          out.enqueue(value);
+        } catch (error) {
+          failed(error);
+          out.error(error);
+        }
+      },
+    });
+    return new Response(counted, response);
+  } catch (error) {
+    if (tries > 1) return fetched(at, integrity, failed, tries - 1);
+    failed(error);
+    throw error;
+  }
+}
 
 // The runtime can be created only once per visit, however often the page is shown.
-function load(progress: (done: number, total: number) => void): Promise<Engine> {
+function load(progress: (bytes: number) => void): Promise<Engine> {
   report = progress;
   engine ??= (async () => {
     const url = new URL('/demo/_framework/dotnet.js', location.origin).href;
     const { dotnet } = await import(/* @vite-ignore */ url);
-    const runtime = await dotnet.withModuleConfig({ onDownloadResourceProgress: (done: number, total: number) => report(done, total) }).create();
+    received = 0;
+    let fail: (why: unknown) => void = () => {};
+    const broken = new Promise<never>(
+      (_, reject) =>
+        (fail = (why) => {
+          lost = true;
+          reject(why);
+        }),
+    );
+    // Only the large files are fetched here; the runtime's scripts load as usual.
+    const loader = (_type: string, _name: string, at: string, integrity: string) =>
+      at.endsWith('.wasm') ? fetched(at, integrity, fail) : null;
+    const runtime = await Promise.race([dotnet.withResourceLoader(loader).create(), broken]);
     const exports = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
     return exports.VeyraLabs.Demo.Demo as Engine;
   })();
-  // A failed download can be tried again.
-  engine.catch(() => (engine = undefined));
+  // A failure is kept: the runtime cannot be started twice, so only a reload tries again.
   return engine;
 }
 
@@ -99,14 +142,21 @@ function bind(root: HTMLElement) {
     const id = choices.find((c) => c.checked)!.value;
     const first = lab.hidden;
     busy = true;
+    // The terminal's own code is fetched beside the server, not after it.
+    const terminalCode = Promise.all([import('@xterm/xterm'), import('@xterm/addon-fit')]);
+    terminalCode.catch(() => {});
     for (const control of root.querySelectorAll<HTMLButtonElement>('[data-start], [data-cover], [data-restart], [data-hint], [data-submit], [name="demo-problem"]'))
       control.disabled = true;
-    status.textContent = server ? '' : 'Loading the server…';
+    const size = `Loading the server (${root.dataset.download} MB)…`;
+    status.textContent = server ? '' : size;
     // The row above is out of sight at full screen, so the cover says it too.
     const say = $('[data-say]');
-    if (!server) say.textContent = 'Loading the server…';
+    if (!server) say.textContent = size;
     try {
-      server = await load((done, total) => (status.textContent = say.textContent = `Loading the server… ${Math.round((100 * done) / total)}%`));
+      server = await load((bytes) => {
+        const part = Math.round((100 * bytes) / Number(root.dataset.unpacked));
+        status.textContent = say.textContent = part < 100 ? `${size} ${part}%` : 'Starting the server…';
+      });
       if (!root.isConnected) return;
       intro.hidden = true;
       lab.hidden = false;

@@ -2,6 +2,14 @@
 // The simulated server itself, compiled to WebAssembly from the app's engine and problems (public/demo/).
 // Nothing but this page is loaded until a visitor presses Start.
 import LabsPlaySign from './LabsPlaySign.astro';
+import { readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+// The server's size, read from the files themselves so the wait can be told truthfully after every rebuild.
+// GitHub Pages sends them gzipped; progress is counted in unpacked bytes, which is what the browser hands over.
+const framework = 'public/demo/_framework';
+const files = readdirSync(framework).map((name) => ({ name, data: readFileSync(`${framework}/${name}`) }));
+const download = files.reduce((sum, f) => sum + gzipSync(f.data).length, 0);
+const unpacked = files.filter((f) => f.name.endsWith('.wasm')).reduce((sum, f) => sum + f.data.length, 0);
 const problems = [
   { id: 'share-new-starter', title: 'One person cannot open the team report', level: 'Easy' },
   { id: 'inventory-offline', title: 'The inventory API is down', level: 'Medium' },
@@ -18,7 +26,7 @@ const keys = [
 ];
 ---
 
-<section id="fix" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-demo>
+<section id="fix" class="scroll-mt-16 max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20 border-t border-line" data-demo data-download={(download / 1048576).toFixed(1)} data-unpacked={unpacked}>
   <div class="max-w-3xl mb-8">
     <p class="label text-accent mb-3">Fix it yourself</p>
     <h2 class="font-serif text-4xl sm:text-5xl leading-[1.08] text-ink mb-4">This server is broken. Your turn.</h2>
