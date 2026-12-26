@@ -1,13 +1,13 @@
 ---
 // The promo video has sound, so it never starts by itself and nothing but the poster loads until Play is pressed.
 const src = '/media/veyralabs-promo.mp4';
-const poster = '/media/veyralabs-promo.jpg';
+const poster = '/media/veyralabs-promo.webp';
 ---
 
 <figure class="m-0">
   <div class="promo window-frame">
     <a href={src} data-promo data-astro-reload data-poster={poster} class="promo-start" aria-label="Play the Veyra Labs video, with sound">
-      <img src={poster} alt="" width="1280" height="720" class="w-full h-auto block aspect-video" />
+      <img src={poster} alt="" width="1280" height="720" fetchpriority="high" class="w-full h-auto block aspect-video" />
       <span class="promo-play" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
       </span>
