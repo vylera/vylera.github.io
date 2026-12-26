@@ -161,7 +161,9 @@ const prompts = [
       delete v.dataset.stopped;
       if (!still) {
         v.currentTime = 0;
-        v.play().catch(() => {});
+        // Off screen it waits; the video plays when it is next seen.
+        const at = v.getBoundingClientRect();
+        if (at.bottom > 0 && at.top < window.innerHeight) v.play().catch(() => {});
       }
       typePrompt(i);
     };
@@ -194,11 +196,17 @@ const prompts = [
       });
     });
 
+    // The bar follows the recording only while it plays.
     const progress = () => {
       const v = video(current);
       if (v.duration > 0) tabs[current].style.setProperty('--done', String(v.currentTime / v.duration));
-      frame = requestAnimationFrame(progress);
+      if (!v.paused) frame = requestAnimationFrame(progress);
     };
-    progress();
+    panels.forEach((_, i) => {
+      video(i).addEventListener('play', () => {
+        cancelAnimationFrame(frame);
+        progress();
+      });
+    });
   });
 </script>
