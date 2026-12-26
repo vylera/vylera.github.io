@@ -21,6 +21,8 @@ export function driveScene(canvas: HTMLCanvasElement, still: boolean, changed: (
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
+  // Shadows are drawn again only when something has moved, not for a blinking lamp.
+  renderer.shadowMap.autoUpdate = false
 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0x121411)
@@ -319,6 +321,7 @@ export function driveScene(canvas: HTMLCanvasElement, still: boolean, changed: (
     const blinking = !still && bays.some((b) => b === 'busy' || b === 'failed' || b === 'out')
     const sliding = tweens.length > 0
     if (dirty || sliding || (blinking && blink > 0.12)) {
+      renderer.shadowMap.needsUpdate = dirty || sliding
       renderer.render(scene, camera)
       dirty = false
       blink = 0
