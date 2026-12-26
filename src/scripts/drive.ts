@@ -67,6 +67,8 @@ function bind(root: HTMLElement) {
       tools.hidden = false;
       note.textContent = 'Tap a drive to work it, and drag to look around.';
       const box = $<HTMLElement>('[data-box]');
+      // A button that was pressed with the keyboard lost focus while it was disabled: carry on at the first bay.
+      if (document.activeElement === document.body) bays[0].focus({ preventScroll: true });
       // The sentence that says what to do, and the buttons, are under the picture.
       if (!box.hasAttribute('data-filled')) bringIntoView(box);
     } catch (error) {
