@@ -30,7 +30,16 @@ function bind(root: HTMLElement) {
     });
     spare.disabled = !state.spare;
     spare.style.opacity = state.spare ? '' : '0.4';
-
+    // The job is done: say where the rest of it is.
+    if (state.rebuilt === 100 && state.health === 'healthy' && !note.querySelector('a')) {
+      const link = document.createElement('a');
+      link.href = 'https://github.com/vylera/veyra-labs/releases/tag/v0.5.0';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'underline underline-offset-2 text-ink';
+      link.textContent = 'get the full app, free ↗';
+      note.replaceChildren('Job done. Start over to run it again, or ', link);
+    }
   }
 
   function close() {
